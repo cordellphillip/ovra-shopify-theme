@@ -2,7 +2,7 @@
 
 **Role:** designer and Shopify theme developer (solo) · **Type:** personal project, built to sell · **Year:** 2026
 
-The full illustrated case study is at [`docs/case-study.html`](docs/case-study.html) and is published with the [live preview](https://cordellphillip.github.io/ovra-shopify-theme/case-study.html).
+See it running on the [demo store](https://ovra-demo-stwhu0vu.myshopify.com) or in the [video tour](https://www.youtube.com/watch?v=UGiXnv5FWM0). The first prototype's case study is in [`docs/archive`](docs/archive).
 
 ## Summary
 
@@ -24,8 +24,8 @@ A couple of years ago I designed a sneaker product screen in Adobe XD as a fan c
 | Liquid `and`/`or` evaluates right to left | Named booleans in a `{% liquid %}` block |
 | Streaks in rendered test frames | Delaunay-meshed surfaces + per-panel depth bias |
 | No Shopify CLI in the build sandbox | Custom Node linter; CI also runs `shopify theme check` |
-| Theme Store exclusivity vs. a public repo | All-rights-reserved license instead of open source |
+| Theme Store exclusivity | Private repo and an all-rights-reserved license |
 
 ## Results
 
-18 sections · 1 preset · ~60 KB zip · 10/10 unit tests · 0 JS errors in the scripted interaction run. Lighthouse audits are next, once the theme is on a development store with real products.
+33 sections · 1 preset · ~135 KB zip · 11/11 unit tests · 65/65 automated Theme Store checks · a full demo store with 50+ products, a clothing rail, a lookbook and two home pages.
