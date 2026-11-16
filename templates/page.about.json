@@ -1,0 +1,148 @@
+{
+  "sections": {
+    "values": {
+      "type": "numbered-list",
+      "settings": {
+        "heading": "What we stand for"
+      },
+      "blocks": {
+        "v0": {
+          "type": "item",
+          "settings": {
+            "title": "Fewer, better pieces",
+            "text": "<p>We release in small drops instead of seasons. Every style earns its place, and we keep making the ones you keep wearing.</p>"
+          }
+        },
+        "v1": {
+          "type": "item",
+          "settings": {
+            "title": "Made to be worn in",
+            "text": "<p>Heavyweight fleece, washed twill, real leather and stitched soles. Built to look better at year three than day one.</p>"
+          }
+        },
+        "v2": {
+          "type": "item",
+          "settings": {
+            "title": "Straight pricing",
+            "text": "<p>No inflated prices waiting for a sale. What you see is what it costs, and the markdowns are real when they happen.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "v0",
+        "v1",
+        "v2"
+      ]
+    },
+    "cta": {
+      "type": "rich-text",
+      "settings": {
+        "alignment": "center"
+      },
+      "blocks": {
+        "h": {
+          "type": "heading",
+          "settings": {
+            "heading": "Be first for the next drop.",
+            "size": "md"
+          }
+        },
+        "t": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Join the drop list or start with what's out now.</p>"
+          }
+        },
+        "b": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the catalogue",
+            "link": "",
+            "solid": true
+          }
+        },
+        "b2": {
+          "type": "button",
+          "settings": {
+            "label": "New arrivals",
+            "link": "",
+            "solid": false
+          }
+        }
+      },
+      "block_order": [
+        "h",
+        "t",
+        "b",
+        "b2"
+      ]
+    },
+    "split": {
+      "type": "editorial-split",
+      "settings": {
+        "heading": "Made to be worn in, not worn out.",
+        "text": "<p>Heavyweight fleece, garment-washed and printed to last. Every piece is built to stay in your rotation long after the drop sells out.</p>",
+        "link_label": "Shop the drop"
+      }
+    },
+    "cover": {
+      "type": "cover-image",
+      "settings": {
+        "height": "full",
+        "text_color": "light",
+        "overlay": 10,
+        "overlay_header": true,
+        "heading": "Off the Rack, Into the Street",
+        "text": "Heavyweight basics and sneakers, released in small drops and built to outlast every season.",
+        "text_position": 63
+      }
+    },
+    "intro": {
+      "type": "rich-text",
+      "settings": {
+        "alignment": "center"
+      },
+      "blocks": {
+        "e": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "About OVRA"
+          }
+        },
+        "h": {
+          "type": "heading",
+          "settings": {
+            "heading": "Streetwear and sneakers, <em>made to be worn in.</em>",
+            "size": "lg"
+          }
+        },
+        "t": {
+          "type": "text",
+          "settings": {
+            "text": "<p>OVRA started with one sneaker sketch and a simple rule: make the things we'd actually wear every day, and make them last. Today that's a tight line of heavyweight basics, outerwear and footwear, released in small drops.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "e",
+        "h",
+        "t"
+      ]
+    },
+    "story": {
+      "type": "text-columns",
+      "settings": {
+        "heading": "How a drop happens",
+        "text": "<p>Every piece starts as a sketch, then a sample we wear for weeks before it's approved. We work with a small group of factories we know by name, and we only order what we expect to sell, so there's less waste and fewer markdowns.</p><p>When a drop is ready, the drop list hears about it first. Some styles come back in new colors; some don't come back at all.</p>"
+      }
+    }
+  },
+  "order": [
+    "cover",
+    "intro",
+    "split",
+    "story",
+    "values",
+    "cta"
+  ]
+}

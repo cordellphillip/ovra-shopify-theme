@@ -1,0 +1,67 @@
+{%- comment -%}
+  One product in the XD layout (details + turntable) anywhere on the store.
+{%- endcomment -%}
+{%- liquid
+  assign media_still = false
+  if section.settings.media_style == 'still'
+    assign media_still = true
+  endif
+-%}
+<div class="block-section featured-product section-{{ section.id }}">
+  {% render 'product-showcase',
+    product: section.settings.product,
+    form_id: section.id,
+    heading_tag: 'h2',
+    show_specs: section.settings.show_specs,
+    show_details: section.settings.show_details,
+    show_link: true,
+    wordmark: section.settings.wordmark,
+    show_ring: section.settings.show_ring,
+    show_disc: section.settings.show_disc,
+    speed: section.settings.rotation_speed,
+    still: media_still,
+    loading: 'lazy',
+    show_dynamic_checkout: section.settings.show_dynamic_checkout
+  %}
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="featured-product__blocks">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {% render block %}
+          {%- when 'text' -%}
+            <div class="rte" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+          {%- when 'custom_liquid' -%}
+            <div {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Featured product",
+  "tag": "section",
+  "class": "section-featured-product",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "checkbox", "id": "show_specs", "label": "Show product specs", "default": true },
+    { "type": "checkbox", "id": "show_details", "label": "Show short description", "default": true },
+    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons", "default": true },
+    { "type": "header", "content": "Turntable" },
+    { "type": "select", "id": "media_style", "label": "Product media", "options": [ { "value": "still", "label": "Still image" }, { "value": "spin", "label": "360° spin when available" } ], "default": "still" },
+    { "type": "range", "id": "rotation_speed", "min": 10, "max": 90, "step": 5, "unit": "°/s", "label": "Rotation speed", "default": 30 },
+    { "type": "checkbox", "id": "show_ring", "label": "Show orbit ring", "default": true },
+    { "type": "checkbox", "id": "show_disc", "label": "Show background circle", "default": true },
+    { "type": "text", "id": "wordmark", "label": "Background wordmark", "info": "Keep it short, 3 to 5 letters. Leave blank to hide." }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "text", "name": "Text", "settings": [ { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Use this block to add a short note about the product.</p>" } ] },
+    { "type": "custom_liquid", "name": "Custom Liquid", "settings": [ { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid", "info": "Add app snippets or other Liquid code." } ] }
+  ],
+  "presets": [{ "name": "Featured product" }]
+}
+{% endschema %}

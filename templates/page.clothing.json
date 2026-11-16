@@ -1,0 +1,28 @@
+{
+  "sections": {
+    "rail": {
+      "type": "clothing-rail",
+      "settings": {
+        "eyebrow": "New season · On the rail",
+        "heading": "Pull something off the <em>rail</em>.",
+        "limit": 12,
+        "show_tags": true,
+        "hint": "Run along the rail. Pick a hanger, click to view the item.",
+        "button_label": "Shop the piece"
+      }
+    },
+    "grid": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "All clothing",
+        "limit": 12,
+        "columns": 4,
+        "show_view_all": true
+      }
+    }
+  },
+  "order": [
+    "rail",
+    "grid"
+  ]
+}

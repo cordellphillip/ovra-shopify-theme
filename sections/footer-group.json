@@ -1,0 +1,16 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "menu-shop": { "type": "menu", "settings": { "heading": "Shop", "menu": "main-menu" } },
+        "menu-help": { "type": "menu", "settings": { "heading": "Help", "menu": "footer" } }
+      },
+      "block_order": ["menu-shop", "menu-help"],
+      "settings": { "heading": "Join the list", "show_newsletter": true, "show_payment_icons": true }
+    }
+  },
+  "order": ["footer"]
+}

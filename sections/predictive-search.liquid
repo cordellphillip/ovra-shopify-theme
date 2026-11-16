@@ -1,0 +1,68 @@
+{%- comment -%}
+  Rendered by Shopify's Predictive Search API (section_id=predictive-search).
+  Never added to a template; the header's search modal fetches it as customers type.
+{%- endcomment -%}
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign res = predictive_search.resources
+    assign total = res.products.size | plus: res.collections.size | plus: res.pages.size | plus: res.articles.size | plus: res.queries.size
+  -%}
+  <div class="predictive__results" data-predictive-markup>
+    {%- if total == 0 -%}
+      <p class="predictive__empty" role="status">{{ 'general.search.no_results' | t: terms: predictive_search.terms }}</p>
+    {%- else -%}
+      {%- if res.queries.size > 0 -%}
+        <div class="predictive__group">
+          <h3 id="PredictiveQueries">{{ 'general.search.suggestions' | t }}</h3>
+          <ul class="predictive__list" role="listbox" aria-labelledby="PredictiveQueries">
+            {%- for query in res.queries -%}
+              <li role="option" aria-selected="false">
+                <a class="predictive__item" href="{{ query.url }}">{{ query.styled_text }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+
+      {%- if res.products.size > 0 -%}
+        <div class="predictive__group">
+          <h3 id="PredictiveProducts">{{ 'general.search.products' | t }}</h3>
+          <ul class="predictive__list" role="listbox" aria-labelledby="PredictiveProducts">
+            {%- for product in res.products -%}
+              <li role="option" aria-selected="false">
+                <a class="predictive__item" href="{{ product.url }}">
+                  {%- if product.featured_media -%}
+                    {{ product.featured_media | image_url: width: 112 | image_tag: alt: '', width: 56, height: 56, loading: 'lazy' }}
+                  {%- endif -%}
+                  <span class="predictive__meta">
+                    <span>{{ product.title | escape }}</span>
+                    {% render 'price', product: product %}
+                  </span>
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+
+      {%- assign others = res.collections | concat: res.pages | concat: res.articles -%}
+      {%- if others.size > 0 -%}
+        <div class="predictive__group">
+          <h3 id="PredictiveOther">{{ 'general.search.pages' | t }}</h3>
+          <ul class="predictive__list" role="listbox" aria-labelledby="PredictiveOther">
+            {%- for item in others -%}
+              <li role="option" aria-selected="false">
+                <a class="predictive__item" href="{{ item.url }}">{{ item.title | escape }}</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    <a class="link-arrow predictive__all" href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}&options%5Bprefix%5D=last">
+      {{- 'general.search.view_all' | t: terms: predictive_search.terms -}}
+      {% render 'icon', name: 'arrow-right' %}
+    </a>
+  </div>
+{%- endif -%}

@@ -1,0 +1,24 @@
+<div class="block-section account">
+  <a class="link-arrow" href="{{ routes.account_url }}">{{ 'customer.account.return' | t }}</a>
+  <h1 class="page-title">{{ 'customer.order.title' | t: name: order.name }}</h1>
+  <p>{{ order.created_at | time_tag: format: 'date_at_time' }}</p>
+  {%- if order.cancelled -%}<p class="form-error">{{ 'customer.order.cancelled' | t: date: order.cancelled_at }}</p>{%- endif -%}
+  <table class="table">
+    <thead><tr><th scope="col">{{ 'customer.order.product' | t }}</th><th scope="col">{{ 'customer.order.quantity' | t }}</th><th scope="col">{{ 'customer.orders.total' | t }}</th></tr></thead>
+    <tbody>
+      {%- for line in order.line_items -%}
+        <tr><td>{{ line.title | link_to: line.product.url }}</td><td>{{ line.quantity }}</td><td>{{ line.final_line_price | money }}</td></tr>
+      {%- endfor -%}
+    </tbody>
+    <tfoot>
+      <tr><th scope="row" colspan="2">{{ 'general.cart.subtotal' | t }}</th><td>{{ order.line_items_subtotal_price | money }}</td></tr>
+      {%- for line in order.shipping_methods -%}<tr><th scope="row" colspan="2">{{ line.title }}</th><td>{{ line.price | money }}</td></tr>{%- endfor -%}
+      {%- for line in order.tax_lines -%}<tr><th scope="row" colspan="2">{{ line.title }}</th><td>{{ line.price | money }}</td></tr>{%- endfor -%}
+      <tr><th scope="row" colspan="2">{{ 'customer.orders.total' | t }}</th><td>{{ order.total_price | money_with_currency }}</td></tr>
+    </tfoot>
+  </table>
+  <div class="account__grid">
+    <div><h2 class="eyebrow">{{ 'customer.order.billing' | t }}</h2>{{ order.billing_address | format_address }}</div>
+    {%- if order.shipping_address -%}<div><h2 class="eyebrow">{{ 'customer.order.shipping' | t }}</h2>{{ order.shipping_address | format_address }}</div>{%- endif -%}
+  </div>
+</div>

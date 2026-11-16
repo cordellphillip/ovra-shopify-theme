@@ -1,0 +1,193 @@
+{%- comment -%}
+  The XD layout as a reusable unit: details column + turntable stage.
+  Used by the homepage hero (one per slide) and the product page.
+
+  Accepts:
+    product        {Product}  may be blank in the theme editor
+    form_id        {String}   unique id for the product form
+    heading_tag    {String}   'h1' on the product page, 'h2' in the hero
+    show_specs     {Boolean}
+    show_details   {Boolean}  short description in the spec list
+    show_link      {Boolean}  "View details" link (hero only)
+    show_dynamic_checkout {Boolean} accelerated checkout buttons (Shop Pay, Apple Pay…)
+    wordmark       {String}   giant background word; blank hides it
+    show_ring      {Boolean}
+    show_disc      {Boolean}
+    speed          {Number}   rotation speed in deg/s
+    still          {Boolean}  show a still image instead of the spin
+    loading        {String}   'eager' for the first slide, else 'lazy'
+{%- endcomment -%}
+{%- liquid
+  assign heading_tag = heading_tag | default: 'h2'
+  assign current_variant = product.selected_or_first_available_variant
+  assign color_position = 0
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'color' or option_name == 'colour'
+      assign color_position = option.position
+    endif
+  endfor
+  assign subtitle = product.metafields.custom.subtitle.value
+  assign release = product.metafields.custom.release_date.value
+-%}
+
+<div class="showcase" data-showcase>
+  <div class="showcase__details">
+    {%- if product != blank -%}
+      {%- assign title_suffix = '' -%}{%- if subtitle != blank -%}{%- assign title_suffix = ' — ' | append: subtitle -%}{%- endif -%}
+      <{{ heading_tag }} class="showcase__title">
+        {{- product.title | remove_last: title_suffix | escape }} 
+        {%- if subtitle != blank -%}<span class="showcase__subtitle">{{ subtitle | escape }}</span>{%- endif -%}
+      </{{ heading_tag }}>
+    {%- else -%}
+      <{{ heading_tag }} class="showcase__title">
+        {{- 'sections.hero.placeholder_title' | t -}}
+        <span class="showcase__subtitle">{{ 'sections.hero.placeholder_subtitle' | t }}</span>
+      </{{ heading_tag }}>
+    {%- endif -%}
+    <span class="showcase__rule" aria-hidden="true"></span>
+
+    {%- if show_specs -%}
+      <dl class="specs">
+        {%- if product != blank -%}
+          <div{% if current_variant.sku == blank %} hidden{% endif %} data-spec-sku-row>
+            <dt>{{ 'products.product.style' | t }}</dt><dd data-spec-sku>{{ current_variant.sku }}</dd>
+          </div>
+          {%- if color_position > 0 -%}
+            {%- assign color_key = 'option' | append: color_position -%}
+            <div>
+              <dt>{{ 'products.product.color' | t }}</dt><dd data-spec-color>{{ current_variant[color_key] }}</dd>
+            </div>
+          {%- endif -%}
+          <div>
+            <dt>{{ 'products.product.retail_price' | t }}</dt>
+            <dd>{% render 'price', product: product, variant: current_variant %}</dd>
+          </div>
+          {%- if release != blank -%}
+            <div>
+              <dt>{{ 'products.product.release_date' | t }}</dt>
+              <dd>{{ release | date: format: 'date' }}</dd>
+            </div>
+          {%- endif -%}
+          {%- if show_details and product.description != blank -%}
+            <div class="specs__wide">
+              <dt>{{ 'products.product.details' | t }}</dt>
+              <dd>{{ product.description | strip_html | truncatewords: 24 }}</dd>
+            </div>
+          {%- endif -%}
+        {%- else -%}
+                    <div><dt>{{ 'products.product.retail_price' | t }}</dt><dd>{{ 19000 | money }}</dd></div>
+          <div class="specs__wide"><dt>{{ 'products.product.details' | t }}</dt><dd>{{ 'sections.hero.placeholder_details' | t }}</dd></div>
+        {%- endif -%}
+      </dl>
+    {%- elsif product != blank -%}
+      {% render 'price', product: product, variant: current_variant %}
+    {%- endif -%}
+
+    {%- if product != blank -%}
+      {%- form 'product', product, id: form_id, class: 'showcase__form', data-product-form: '', novalidate: 'novalidate' -%}
+        <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+        {%- unless product.has_only_default_variant -%}
+          {%- for option in product.options_with_values -%}
+            {%- assign input_name = form_id | append: '-' | append: option.position -%}
+            {%- if option.position == color_position -%}
+              <fieldset class="swatches">
+                <legend class="visually-hidden">{{ option.name }}</legend>
+                {%- for value in option.values -%}
+                  {%- liquid
+                    assign swatch_style = ''
+                    if value.swatch.image
+                      assign swatch_img = value.swatch.image | image_url: width: 60
+                      assign swatch_style = 'background-image: url(' | append: swatch_img | append: ');'
+                    elsif value.swatch.color
+                      assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
+                    endif
+                  -%}
+                  <label class="swatch{% if swatch_style == '' %} swatch--text{% endif %}" title="{{ value | escape }}"{% if swatch_style != '' %} style="{{ swatch_style }}"{% endif %}>
+                    <input
+                      type="radio"
+                      name="{{ input_name }}"
+                      value="{{ value | escape }}"
+                      data-option-position="{{ option.position }}"
+                      {% if option.selected_value == value %}checked{% endif %}
+                    >
+                    <span{% if swatch_style != '' %} class="visually-hidden"{% endif %}>{{ value | escape }}</span>
+                  </label>
+                {%- endfor -%}
+              </fieldset>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endunless -%}
+
+        {%- if product.selling_plan_groups.size > 0 -%}
+          <fieldset class="selling-plans">
+            <legend class="visually-hidden">{{ 'products.product.purchase_options' | t }}</legend>
+            <label class="facet__option">
+              <input type="radio" name="selling_plan" value=""{% unless product.requires_selling_plan %} checked{% endunless %}{% if product.requires_selling_plan %} disabled{% endif %}>
+              <span>{{ 'products.product.one_time' | t }}</span>
+            </label>
+            {%- for group in product.selling_plan_groups -%}
+              {%- for plan in group.selling_plans -%}
+                <label class="facet__option">
+                  <input type="radio" name="selling_plan" value="{{ plan.id }}"{% if product.requires_selling_plan and forloop.first and forloop.parentloop.first %} checked{% endif %}>
+                  <span>{{ group.name | escape }}: {{ plan.name | escape }}</span>
+                </label>
+              {%- endfor -%}
+            {%- endfor -%}
+          </fieldset>
+        {%- endif -%}
+
+        {%- if product.gift_card? -%}
+          {% render 'gift-card-recipient', form: form, section_id: form_id %}
+        {%- endif -%}
+
+        <div class="showcase__buy">
+          {%- unless product.has_only_default_variant -%}
+            {%- for option in product.options_with_values -%}
+              {%- if option.position != color_position -%}
+                {%- assign select_id = form_id | append: '-' | append: option.position -%}
+                <label class="select" for="{{ select_id }}">
+                  <span class="visually-hidden">{{ option.name }}</span>
+                  <select id="{{ select_id }}" data-option-position="{{ option.position }}">
+                    {%- for value in option.values -%}
+                      <option value="{{ value | escape }}"{% if option.selected_value == value %} selected{% endif %}>{{ option.name }}: {{ value }}</option>
+                    {%- endfor -%}
+                  </select>
+                </label>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endunless -%}
+
+          <button type="submit" name="add" class="button" data-add-button {% unless current_variant.available %}disabled{% endunless %}>
+            <span data-add-label>
+              {%- if current_variant.available -%}{{ 'products.product.add_to_cart' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+            </span>
+          </button>
+        </div>
+        <p class="form-error" role="alert" data-form-error></p>
+        {%- if show_dynamic_checkout -%}
+          <div class="showcase__dynamic">{{ form | payment_button }}</div>
+        {%- endif -%}
+        <div class="showcase__installments">{{ form | payment_terms }}</div>
+
+        {%- if show_link -%}
+          <a class="link-arrow" href="{{ product.url }}">{{ 'sections.hero.view_details' | t }}{% render 'icon', name: 'arrow-right' %}</a>
+        {%- endif -%}
+      {%- endform -%}
+
+      <script type="application/json" data-product-json>{{ product | json }}</script>
+    {%- endif -%}
+  </div>
+
+  <div class="showcase__stage">
+    {%- if show_disc -%}<span class="showcase__disc" aria-hidden="true"></span>{%- endif -%}
+    {%- if wordmark != blank -%}
+      <span class="showcase__wordmark" aria-hidden="true">{{ wordmark | escape }}</span>
+    {%- endif -%}
+    {%- if show_ring -%}
+      <svg class="showcase__ring" viewBox="1.03 5.8 21.94 12.4" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-14 12 12)" stroke-dasharray="45.98 9"/></svg>
+    {%- endif -%}
+    {% render 'turntable', product: product, speed: speed, loading: loading, still: still %}
+  </div>
+</div>

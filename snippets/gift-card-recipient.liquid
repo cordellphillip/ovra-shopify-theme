@@ -1,0 +1,28 @@
+{%- comment -%}
+  Gift card recipient fields. Render inside a product form.
+  Accepts: form {Form}, section_id {String}
+{%- endcomment -%}
+{%- assign gid = 'Recipient-' | append: section_id -%}
+<details class="gift-recipient"{% if form.errors %} open{% endif %}>
+  <summary>{{ 'products.product.gift_recipient.toggle' | t }}</summary>
+  <div class="address-fields">
+    <input type="hidden" name="properties[__shopify_send_gift_card_to_recipient]" value="on">
+    <div class="field">
+      <label for="{{ gid }}-email">{{ 'products.product.gift_recipient.email' | t }}</label>
+      <input id="{{ gid }}-email" type="email" name="properties[Recipient email]" value="{{ form.email }}" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="{{ gid }}-name">{{ 'products.product.gift_recipient.name' | t }}</label>
+      <input id="{{ gid }}-name" type="text" name="properties[Recipient name]" value="{{ form.name }}" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="{{ gid }}-message">{{ 'products.product.gift_recipient.message' | t }}</label>
+      <textarea id="{{ gid }}-message" name="properties[Message]" rows="3" maxlength="200">{{ form.message }}</textarea>
+    </div>
+    <div class="field">
+      <label for="{{ gid }}-send-on">{{ 'products.product.gift_recipient.send_on' | t }}</label>
+      <input id="{{ gid }}-send-on" type="date" name="properties[Send on]" value="{{ form.send_on }}" pattern="\d{4}-\d{2}-\d{2}">
+    </div>
+    <input type="hidden" name="properties[__shopify_offset]" value="" data-gift-offset>
+  </div>
+</details>

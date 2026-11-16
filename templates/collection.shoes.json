@@ -1,0 +1,28 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-turntable",
+      "settings": {
+        "source": "collection",
+        "limit": 12,
+        "label": "Shoes",
+        "wordmark": "OVRA",
+        "first_is_h1": false,
+        "media_style": "still",
+        "compact": true,
+        "show_ring": false
+      }
+    },
+    "main": {
+      "type": "main-collection",
+      "settings": {
+        "count_label": "pairs",
+        "columns": 3
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "main"
+  ]
+}

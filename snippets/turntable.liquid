@@ -1,0 +1,200 @@
+{%- comment -%}
+  Auto-rotating product stage. Picks the richest media the product has:
+
+    1. model  — a 3D model (.glb/.usdz) on the product: rendered with Shopify's
+                <model-viewer>, auto-rotating, drag to spin.
+    2. frames — 6+ product images whose alt text contains "#spin", ordered
+                around the shoe: played as a 360° photo turntable, drag to scrub.
+                End the alt text with "#spin:Red" (an exact option value) to tie a set to a colorway;
+                picking that swatch swaps the whole 360° set.
+    3. sway   — the featured image with a slow 3D sway.
+    4. placeholder — no product picked yet (theme editor).
+
+  Accepts:
+    product  {Product}  optional
+    speed    {Number}   degrees per second, default 30
+    loading  {String}   'eager' | 'lazy', default 'lazy'
+    sizes    {String}   image sizes attribute
+    variant_media {Media} optional, overrides the featured image for sway mode
+    still    {Boolean}  show the featured image only: no spin, no sway
+{%- endcomment -%}
+{%- comment -%} Upright product photos (about square or taller, such as clothing and hats) stand still at the same size as the rest of the line. Wide shoe photos sway. {%- endcomment -%}
+{%- liquid
+  assign speed = speed | default: 30
+  assign loading = loading | default: 'lazy'
+  assign sizes = sizes | default: '(min-width: 990px) 50vw, 90vw'
+  assign mode = 'placeholder'
+  assign model = blank
+  assign frame_count = 0
+
+  if product != blank
+    assign model = product.media | where: 'media_type', 'model' | first
+    for m in product.media
+      if m.media_type == 'image' and m.alt contains '#spin'
+        assign frame_count = frame_count | plus: 1
+      endif
+    endfor
+
+    if still and product.featured_media != blank
+      assign mode = 'still'
+    elsif model != blank
+      assign mode = 'model'
+    elsif frame_count >= 6
+      assign mode = 'frames'
+    elsif product.featured_media != blank
+      assign mode = 'sway'
+      if product.featured_media.preview_image.aspect_ratio < 1.2
+        assign mode = 'still'
+      endif
+    endif
+  endif
+
+  assign upright = false
+  if mode == 'still' and product.featured_media.preview_image.aspect_ratio < 1.2
+    assign upright = true
+  endif
+
+  assign rps = speed | append: 'deg'
+  assign label_key = 'sections.hero.turntable_label'
+-%}
+
+<ovra-turntable
+  class="turntable turntable--{{ mode }}{% if upright %} turntable--upright{% endif %}"
+  data-mode="{{ mode }}"
+  data-speed="{{ speed }}"
+  {% if mode == 'frames' %}data-frames="{{ frame_count }}"{% endif %}
+>
+  {%- case mode -%}
+    {%- when 'model' -%}
+      <div class="turntable__model">
+        {{
+          model
+          | model_viewer_tag:
+            image_size: '1200x',
+            reveal: 'auto',
+            loading: loading,
+            auto-rotate: true,
+            auto-rotate-delay: '0',
+            rotation-per-second: rps,
+            camera-controls: true,
+            disable-zoom: true,
+            disable-pan: true,
+            interaction-prompt: 'none',
+            touch-action: 'pan-y',
+            shadow-intensity: '1',
+            shadow-softness: '0.8',
+            camera-orbit: '30deg 75deg auto',
+            alt: product.title
+        }}
+      </div>
+
+    {%- when 'frames' -%}
+      <div class="turntable__frames" role="img" aria-label="{{ label_key | t: title: product.title }}" tabindex="0" data-frames-stage>
+        {%- assign i = 0 -%}
+        {%- assign frame_widths = '480,720,960,1200,1400' | split: ',' -%}
+        {%- for m in product.media -%}
+          {%- if m.media_type == 'image' and m.alt contains '#spin' -%}
+            {%- liquid
+              assign group = ''
+              if m.alt contains '#spin:'
+                assign group = m.alt | split: '#spin:' | last | strip | downcase
+              endif
+            -%}
+            {%- if loading == 'eager' and i > 0 -%}
+              {%- comment -%} Fetched after page load by turntable.js; the small first frame stands in so the markup stays valid {%- endcomment -%}
+              <img
+                src="{{ first_frame_src }}"
+                data-src="{{ m.preview_image | image_url: width: 1200 }}"
+                data-srcset="{% for w in frame_widths %}{% assign wn = w | plus: 0 %}{{ m.preview_image | image_url: width: wn }} {{ wn }}w{% unless forloop.last %}, {% endunless %}{% endfor %}"
+                data-sizes="{{ sizes }}"
+                alt=""
+                width="{{ m.preview_image.width }}"
+                height="{{ m.preview_image.height }}"
+                draggable="false"
+                class="turntable__frame"
+                data-frame="{{ i }}"
+                data-group="{{ group }}"
+              >
+            {%- else -%}
+              {%- liquid
+                assign priority = 'auto'
+                if i == 0
+                  assign first_frame_src = m.preview_image | image_url: width: 480
+                  if loading == 'eager'
+                    assign priority = 'high'
+                  endif
+                endif
+              -%}
+              {{
+                m.preview_image
+                | image_url: width: 1400
+                | image_tag:
+                  widths: '480, 720, 960, 1200, 1400',
+                  sizes: sizes,
+                  alt: '',
+                  loading: loading,
+                  fetchpriority: priority,
+                  draggable: 'false',
+                  class: 'turntable__frame',
+                  data-frame: i,
+                  data-group: group
+              }}
+            {%- endif -%}
+            {%- assign i = i | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+    {%- when 'sway' -%}
+      {%- assign media = variant_media | default: product.featured_media -%}
+      {%- assign media_alt = media.alt | default: product.title -%}
+      <div class="turntable__sway" data-sway>
+        {{
+          media.preview_image
+          | image_url: width: 1400
+          | image_tag:
+            widths: '480, 720, 960, 1200, 1400',
+            sizes: sizes,
+            alt: media_alt,
+            loading: loading,
+            class: 'turntable__image',
+            data-variant-image: ''
+        }}
+      </div>
+
+    {%- when 'still' -%}
+      {%- assign media = variant_media | default: product.featured_media -%}
+      {%- assign media_alt = media.alt | default: product.title -%}
+      <div class="turntable__still">
+        {{
+          media.preview_image
+          | image_url: width: 1400
+          | image_tag:
+            widths: '480, 720, 960, 1200, 1400',
+            sizes: sizes,
+            alt: media_alt,
+            loading: loading,
+            class: 'turntable__image',
+            data-variant-image: ''
+        }}
+      </div>
+
+    {%- else -%}
+      <div class="turntable__sway" data-sway>
+        {{ 'product-1' | placeholder_svg_tag: 'turntable__placeholder' }}
+      </div>
+  {%- endcase -%}
+
+  <span class="turntable__floor" aria-hidden="true"></span>
+
+  {%- if mode != 'placeholder' and mode != 'still' -%}
+    <button type="button" class="turntable__toggle" data-turntable-toggle aria-pressed="false">
+      <span class="turntable__toggle-pause">{% render 'icon', name: 'pause' %}</span>
+      <span class="turntable__toggle-play">{% render 'icon', name: 'play' %}</span>
+      <span class="visually-hidden" data-toggle-label>{{ 'sections.hero.pause' | t }}</span>
+    </button>
+    {%- if mode == 'model' or mode == 'frames' -%}
+      <span class="turntable__hint" aria-hidden="true">{% render 'icon', name: 'rotate' %}{{ 'sections.hero.drag_hint' | t }}</span>
+    {%- endif -%}
+  {%- endif -%}
+</ovra-turntable>

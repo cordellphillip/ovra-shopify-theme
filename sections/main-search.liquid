@@ -1,0 +1,43 @@
+{%- paginate search.results by 16 -%}
+  <div class="block-section search-page">
+    <header class="page-head">
+      <h1 class="page-title">{{ 'general.search.title' | t }}</h1>
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+        <label class="visually-hidden" for="SearchInput">{{ 'general.search.title' | t }}</label>
+        <input id="SearchInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search.placeholder' | t }}" autocomplete="off">
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit" class="button button--solid">{{ 'general.search.submit' | t }}</button>
+      </form>
+      {%- if search.performed -%}
+        <p class="page-count" role="status">{{ 'general.search.results_count' | t: count: search.results_count, terms: search.terms }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- if search.performed -%}
+      {%- if search.filters.size > 0 -%}
+        {%- assign clear = routes.search_url | append: '?q=' | append: search.terms -%}
+        {% render 'facets', results: search, sort_by: search.sort_by, clear_url: clear %}
+      {%- endif -%}
+      <ul class="product-grid">
+        {%- for item in search.results -%}
+          <li>
+            {%- if item.object_type == 'product' -%}
+              {% render 'product-card', product: item %}
+            {%- else -%}
+              <article class="card-text">
+                <p class="eyebrow">{{ item.object_type }}</p>
+                <h2 class="card-text__title"><a href="{{ item.url }}">{{ item.title | escape }}</a></h2>
+                <p>{{ item.content | strip_html | truncatewords: 20 }}</p>
+              </article>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+      {% render 'pagination', paginate: paginate %}
+    {%- endif -%}
+  </div>
+{%- endpaginate -%}
+
+{% schema %}
+{ "name": "Search results", "tag": "section", "class": "section-main-search", "settings": [] }
+{% endschema %}

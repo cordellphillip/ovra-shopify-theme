@@ -1,0 +1,35 @@
+{%- comment -%}
+  Renders a price with compare-at and sold-out states.
+  Accepts: product (required), variant (optional, defaults to selected or first available)
+{%- endcomment -%}
+{%- liquid
+  assign target = variant | default: product.selected_or_first_available_variant
+  assign on_sale = false
+  if target.compare_at_price > target.price
+    assign on_sale = true
+  endif
+-%}
+<div class="price{% if on_sale %} price--sale{% endif %}{% unless target.available %} price--sold-out{% endunless %}" data-price>
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'products.product.sale_price' | t }}</span>
+    <span class="price__now" data-price-now>{{ target.price | money }}</span>
+    <span class="visually-hidden">{{ 'products.product.regular_price' | t }}</span>
+    <s class="price__was" data-price-was>{{ target.compare_at_price | money }}</s>
+  {%- else -%}
+    <span class="price__now" data-price-now>
+      {%- if product.price_varies and variant == blank -%}
+        {%- assign price_min = product.price_min | money -%}
+        {{ 'products.product.price_from' | t: price: price_min }}
+      {%- else -%}
+        {{ target.price | money }}
+      {%- endif -%}
+    </span>
+    <s class="price__was" data-price-was hidden></s>
+  {%- endif -%}
+  {%- if target.unit_price_measurement -%}
+    <small class="price__unit" data-unit-price>
+      <span class="visually-hidden">{{ 'products.product.unit_price' | t }}</span>
+      {{ target.unit_price | money }}/{%- if target.unit_price_measurement.reference_value != 1 -%}{{ target.unit_price_measurement.reference_value }}{%- endif -%}{{ target.unit_price_measurement.reference_unit }}
+    </small>
+  {%- endif -%}
+</div>

@@ -1,0 +1,126 @@
+/* Clothing rail ---------------------------------------------------------- */
+.rail-section { --gw: 250px; --rail-min: 64px; --rail-grow: 186px; --rest: 0; text-align: center; overflow: hidden; }
+.rail-section__head { display: grid; gap: 12px; justify-items: center; margin-bottom: clamp(20px, 3vw, 36px); }
+.rail-section__heading { font-size: calc(clamp(30px, 4.6vw, 52px) * var(--font-heading-scale, 1)); max-width: 20ch; }
+.rail-section__heading em { font-style: normal; background: var(--color-highlight); color: var(--color-highlight-contrast); padding: 0 .14em; border-radius: 6px; }
+
+.rail { position: relative; }
+.rail__rod {
+  position: absolute; left: 0; right: 0; top: 16px; height: 10px; border-radius: 6px; z-index: 0;
+  background: linear-gradient(180deg, #f4f5f3 0%, #b9bcb6 38%, #8d918a 62%, #d3d6d0 100%);
+  box-shadow: 0 6px 10px -4px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .6);
+}
+.rail__rod::before, .rail__rod::after {
+  content: ""; position: absolute; top: -5px; width: 14px; height: 20px; border-radius: 4px;
+  background: linear-gradient(90deg, #6f736c, #b7bab3 45%, #6f736c);
+}
+.rail__rod::before { left: 0; } .rail__rod::after { right: 0; }
+
+.rail__list {
+  position: relative; z-index: 1; list-style: none; margin: 0; padding: 0 24px 40px;
+  display: flex; justify-content: safe center; align-items: flex-start;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.rail__list::-webkit-scrollbar { display: none; }
+
+.rail__item {
+  --fx: max(var(--f, 0), var(--rest));
+  position: relative; flex: none; height: calc(var(--gw) + 96px);
+  width: calc(var(--rail-min) * var(--sq, 1) + var(--fx) * var(--rail-grow));
+  z-index: calc(1 + var(--fx) * 20);
+  cursor: pointer; outline: none; transform-origin: 50% 18px;
+  transition: translate .45s cubic-bezier(.22, 1, .36, 1);
+}
+.rail__item:focus-visible .rail__garment { outline: 2px solid var(--color-text); outline-offset: 6px; border-radius: 10px; }
+
+/* hanger and garment turn together; the hook sits on the rod */
+.rail__hanger, .rail__garment {
+  position: absolute; left: 50%; width: var(--gw); margin-left: calc(var(--gw) / -2);
+  transform: perspective(900px) rotateY(calc((1 - var(--fx)) * 70deg));
+  transform-style: preserve-3d;
+}
+.rail__hanger { top: 4px; height: 64px; color: #8e928b; }
+.rail__hook { display: block; width: 100%; height: 100%; overflow: visible; }
+.rail__hook .rail__bar { stroke: #c9a27a; }
+.rail__garment { top: 44px; height: var(--gw); }
+.rail__garment { --depth: 8px; }
+.rail__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(var(--depth)); }
+/* body of the garment: stacked darker silhouettes give it thickness when it hangs side-on */
+.rail__layer {
+  --a: max(var(--z), -1 * var(--z));   /* distance from the middle of the garment */
+  position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 8%;
+  /* outer layers are slightly smaller, so the edge rolls off like fabric instead of a flat slab */
+  transform: translateZ(calc(var(--z) * var(--depth) * .2)) scale(calc(1 - var(--a) * .007), calc(1 - var(--a) * .005));
+}
+.rail__layer img {
+  width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; display: block;
+  filter: brightness(calc(.62 - var(--a) * .06)) saturate(.85) blur(calc(1.4px + var(--a) * .5px));
+}
+.rail__face img, .rail__face svg { width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; display: block; filter: drop-shadow(0 14px 16px rgb(0 0 0 / .22)); }
+.rail__face svg { fill: var(--color-muted); opacity: .4; }
+/* --rs: per-piece size boost for very wide photos (e.g. a jacket shot with its sleeves spread) so it hangs at the same height as the rest */
+.rail__layer img, .rail__face img { transform: scale(var(--rs, 1)); transform-origin: 50% 0; }
+/* --rail-fit: per-product placement (product metafield custom.rail_fit) so every piece hangs at the same size under its hanger */
+.rail__item[style*="--rail-fit"] .rail__layer img, .rail__item[style*="--rail-fit"] .rail__face img { transform: var(--rail-fit); transform-origin: 0 0; }
+.rail__face--back { transform: rotateY(180deg) translateZ(var(--depth)); }
+/* side-on garments catch less light (shade the garment itself, not its box) */
+.rail__face--front img { filter: brightness(calc(1 - (1 - var(--fx)) * .32)) drop-shadow(0 14px 16px rgb(0 0 0 / .22)); }
+
+.rail__tag {
+  position: absolute; top: 58px; left: calc(50% + 14px + var(--fx) * 40px); z-index: 2;
+  padding: 3px 7px; border-radius: 4px; background: var(--color-text); color: var(--color-bg);
+  font: 600 11px/1.2 var(--font-body); letter-spacing: .02em; white-space: nowrap;
+  box-shadow: 0 3px 6px rgb(0 0 0 / .2); rotate: 8deg; pointer-events: none;
+}
+.rail__tag::before { content: ""; position: absolute; left: 50%; top: -14px; width: 1px; height: 14px; background: currentColor; opacity: .5; }
+
+/* picked: lift off the rail and flip to the back */
+.rail__item.is-picked { translate: 0 -12px; }
+.rail-section.is-enhanced .rail__garment, .rail-section.is-enhanced .rail__hanger { transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+.rail__item.is-picked .rail__garment { transform: perspective(900px) rotateY(180deg); }
+
+.rail__item.is-swinging { animation: rail-swing 1.1s cubic-bezier(.3, .7, .4, 1); }
+@keyframes rail-swing { 0% { rotate: 0deg; } 25% { rotate: 2.4deg; } 55% { rotate: -1.4deg; } 80% { rotate: .6deg; } 100% { rotate: 0deg; } }
+
+.rail-detail { display: grid; justify-items: center; gap: 10px; min-height: 150px; margin-top: 4px; }
+.rail-detail__hint { margin: 0; color: var(--color-muted); font-size: 14px; }
+.rail-detail__product { display: grid; gap: 6px; justify-items: center; }
+.rail-detail__product[hidden], .rail-detail__hint[hidden] { display: none; }
+.rail-detail__title { margin: 0; font: var(--font-heading-weight-bold) 20px/1.2 var(--font-heading); }
+.rail-detail__desc { margin: 0; max-width: 46ch; color: var(--color-muted); font-size: 14px; }
+.rail-detail__price { margin: 0; font-weight: var(--font-body-weight-bold); }
+/* never stretch with the detail area: 'Shop the piece' and 'Shop item' stay the same 46px pill */
+.rail-detail { align-content: start; }
+.rail-detail__cta { margin-top: 6px; align-self: start; white-space: nowrap; }
+
+/* touch screens: no hover, so garments rest half-turned and the rail scrolls */
+@media (hover: none), (pointer: coarse) {
+  .rail-section { --gw: 200px; --rail-min: 92px; --rail-grow: 120px; --rest: .45; }
+  .rail__list { justify-content: flex-start; scroll-snap-type: x proximity; padding-inline: 16px; }
+  .rail__item { scroll-snap-align: center; }
+}
+@media (max-width: 749px) { .rail-section { --gw: 180px; } }
+@media (prefers-reduced-motion: reduce) {
+  .rail__item, .rail-section.is-enhanced .rail__garment, .rail-section.is-enhanced .rail__hanger { transition: none; }
+  .rail__item.is-swinging { animation: none; }
+}
+
+/* Section pages: intro line, filter tabs, empty state */
+.rail-section__intro { margin: 0; color: var(--color-muted); max-width: 46ch; }
+.section-count { margin: 0; color: var(--color-muted); font-size: 14px; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.chip {
+  appearance: none; border: 1px solid var(--color-line); background: transparent; color: var(--color-text);
+  border-radius: 999px; padding: 8px 16px; font: 600 13px/1 var(--font-body); cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.chip:hover { border-color: var(--color-text); }
+.chip[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); border-color: var(--color-text); }
+.chip:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.filter-empty { margin: 8px 0 0; color: var(--color-muted); }
+.product-grid > li[hidden] { display: none; }
+
+/* Shoe section pages */
+.section-intro { margin: -6px 0 18px; color: var(--color-muted); max-width: 60ch; }
+a.chip { text-decoration: none; display: inline-flex; align-items: center; }
+.card-product__desc { margin: 4px 0 6px; color: var(--color-muted); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

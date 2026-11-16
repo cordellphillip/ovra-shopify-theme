@@ -1,0 +1,107 @@
+{
+  "sections": {
+    "image_hero": {
+      "type": "image-hero",
+      "settings": {
+        "button_label": "Shop now",
+        "link_label": "Shop the drop",
+        "explore_label": "Explore"
+      }
+    },
+    "story": {
+      "type": "rich-text",
+      "blocks": {
+        "polaroid": {
+          "type": "polaroid",
+          "settings": {
+            "side": "left",
+            "tilt": -8,
+            "size": "large",
+            "offset": -36,
+            "show_mobile": true
+          }
+        },
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Small batch"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made to be <em>worn</em>, not shelved.",
+            "size": "lg"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Small runs, considered materials and designs made to be worn every day.</p>"
+          }
+        },
+        "arrow": {
+          "type": "arrow",
+          "settings": {
+            "link": "",
+            "label": "See the catalogue"
+          }
+        },
+        "polaroid_2": {
+          "type": "polaroid",
+          "settings": {
+            "side": "right",
+            "size": "small",
+            "tilt": 6,
+            "offset": 104,
+            "show_mobile": false
+          }
+        }
+      },
+      "block_order": [
+        "polaroid",
+        "polaroid_2",
+        "eyebrow",
+        "heading",
+        "text",
+        "arrow"
+      ],
+      "settings": {
+        "alignment": "center"
+      }
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "New this week",
+        "limit": 4,
+        "columns": 4
+      }
+    },
+    "browser": {
+      "type": "collection-browser",
+      "settings": {
+        "label": "The catalogue",
+        "limit": 9,
+        "show_sku": true,
+        "show_description": true,
+        "description_words": 22,
+        "button_label": "Shop now",
+        "tooltip_heading": "Not laced up yet.",
+        "badge_text": "New",
+        "badge_rule": "all",
+        "badge_tag": "new",
+        "show_disc": true,
+        "autoplay": false,
+        "interval": 5,
+        "start": "middle"
+      }
+    }
+  },
+  "order": [
+    "image_hero",
+    "story",
+    "browser",
+    "featured"
+  ]
+}

@@ -1,0 +1,41 @@
+<product-recommendations
+  class="block-section"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.limit }}&intent=related"
+>
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    <div class="section-head">
+      <h2 class="section-title">{{ section.settings.heading | escape }}</h2>
+      {%- liquid
+        assign view_all = section.settings.view_all_url
+        if view_all == blank
+          assign view_all = product.collections.first.url
+        endif
+      -%}
+      {%- if section.settings.show_view_all and view_all != blank -%}
+        <a class="link-arrow" href="{{ view_all }}">{{ 'sections.featured_collection.view_all' | t }}{% render 'icon', name: 'arrow-right' %}</a>
+      {%- endif -%}
+    </div>
+    <ul class="product-grid" style="--cols: {{ section.settings.columns }}">
+      {%- for rec in recommendations.products -%}
+        <li>{% render 'product-card', product: rec %}</li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</product-recommendations>
+
+{% schema %}
+{
+  "name": "Recommendations",
+  "tag": "section",
+  "class": "section-recommendations",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "You may also like" },
+    { "type": "range", "id": "limit", "min": 2, "max": 8, "step": 1, "label": "Products to show", "default": 4 },
+    { "type": "range", "id": "columns", "min": 2, "max": 4, "step": 1, "label": "Columns on desktop", "default": 4 },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show \"View all\" link", "default": false },
+    { "type": "url", "id": "view_all_url", "label": "\"View all\" link", "info": "Leave blank to link to the product's collection." }
+  ],
+  "enabled_on": { "templates": ["product"] },
+  "presets": [{ "name": "Recommendations" }]
+}
+{% endschema %}

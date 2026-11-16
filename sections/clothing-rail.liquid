@@ -1,0 +1,106 @@
+{%- comment -%}
+  Clothing rail: products hang side-on from a rail. Garments turn to face the
+  shopper as the pointer (or keyboard focus) passes along the rail. Picking a
+  hanger lifts it and flips it to the back view (the product's second image),
+  and the details panel below shows the product with a link to it.
+{%- endcomment -%}
+{{ 'clothing-rail.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'clothing-rail.js' | asset_url }}" type="module"></script>
+
+{%- liquid
+  # on a collection page the rail shows that collection unless one is picked
+  assign rail_collection = section.settings.collection | default: collection
+-%}
+<clothing-rail class="block-section rail-section" data-hint="{{ section.settings.hint | escape }}">
+  <div class="rail-section__head">
+    {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h2 class="rail-section__heading">{{ section.settings.heading }}</h2>{%- endif -%}
+  </div>
+
+  <div class="rail" data-rail>
+    <div class="rail__rod" aria-hidden="true"><span></span></div>
+    <ul class="rail__list" role="listbox" aria-label="{{ section.settings.heading | strip_html | default: rail_collection.title | escape }}" data-rail-list>
+      {%- if rail_collection != blank and rail_collection.products_count > 0 -%}
+        {%- for product in rail_collection.products limit: section.settings.limit -%}
+          {%- liquid
+            assign front = product.featured_media
+            assign back = blank
+            if product.media[1].media_type == 'image'
+              assign back = product.media[1]
+            endif
+          -%}
+          <li class="rail__item" role="option" aria-selected="false" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            data-rail-item
+            data-title="{{ product.title | escape }}"
+            data-price="{{ product.price | money | escape }}"
+            data-desc="{{ product.description | strip_html | truncatewords: 18 | escape }}"
+            data-url="{{ product.url }}"
+            {%- assign rail_fit = product.metafields.custom.rail_fit.value -%}
+            {%- if rail_fit != blank %} style="--rail-fit: {{ rail_fit | escape }}"{% endif %}>
+            <span class="rail__hanger" aria-hidden="true">
+              <svg class="rail__hook" viewBox="0 0 120 64" focusable="false"><path d="M60 40V22c0-6 5-10 10-10s9 4 9 9-4 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path class="rail__bar" d="M8 58 60 38l52 20" fill="none" stroke-width="7" stroke-linecap="round"/></svg>
+            </span>
+            {%- if section.settings.show_tags -%}<span class="rail__tag" aria-hidden="true">{{ product.price | money_without_trailing_zeros }}</span>{%- endif -%}
+            <span class="rail__garment" aria-hidden="true">
+              {%- if front != blank -%}
+                {%- capture layer_img -%}{{ front.preview_image | image_url: width: 450 | image_tag: loading: 'lazy', alt: '' }}{%- endcapture -%}
+                {%- for z in (-4..4) -%}<span class="rail__layer" style="--z: {{ z }}">{{ layer_img }}</span>{%- endfor -%}
+              {%- endif -%}
+              <span class="rail__face rail__face--front">
+                {%- if front != blank -%}
+                  {{ front.preview_image | image_url: width: 600 | image_tag: widths: '300, 450, 600', sizes: '280px', loading: 'lazy', alt: '' }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'placeholder' }}
+                {%- endif -%}
+              </span>
+              <span class="rail__face rail__face--back">
+                {%- assign back_img = back | default: front -%}
+                {%- if back_img != blank -%}
+                  {{ back_img.preview_image | image_url: width: 600 | image_tag: widths: '300, 450, 600', sizes: '280px', loading: 'lazy', alt: '' }}
+                {%- endif -%}
+              </span>
+            </span>
+            <span class="visually-hidden">{{ product.title | escape }}, {{ product.price | money }}</span>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..8) -%}
+          <li class="rail__item" role="option" aria-selected="false" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-rail-item data-title="{{ 'sections.hero.placeholder_title' | t }}" data-price="" data-desc="" data-url="#">
+            <span class="rail__hanger" aria-hidden="true"><svg class="rail__hook" viewBox="0 0 120 64" focusable="false"><path d="M60 40V22c0-6 5-10 10-10s9 4 9 9-4 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path class="rail__bar" d="M8 58 60 38l52 20" fill="none" stroke-width="7" stroke-linecap="round"/></svg></span>
+            <span class="rail__garment" aria-hidden="true"><span class="rail__face rail__face--front">{{ 'product-1' | placeholder_svg_tag: 'placeholder' }}</span><span class="rail__face rail__face--back"></span></span>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+
+  <div class="rail-detail" aria-live="polite" data-rail-detail>
+    <p class="rail-detail__hint" data-rail-hint>{{ section.settings.hint | escape }}</p>
+    <div class="rail-detail__product" data-rail-product hidden>
+      <p class="rail-detail__title" data-rail-title></p>
+      <p class="rail-detail__desc" data-rail-desc></p>
+      <p class="rail-detail__price" data-rail-price></p>
+    </div>
+    <a class="button button--solid rail-detail__cta" href="{{ rail_collection.url | default: routes.all_products_collection_url }}" data-rail-cta data-default-href="{{ rail_collection.url | default: routes.all_products_collection_url }}"{% if section.settings.picked_label != blank %} data-picked-label="{{ section.settings.picked_label | escape }}"{% endif %}>{{ section.settings.button_label | escape }}</a>
+  </div>
+</clothing-rail>
+
+{% schema %}
+{
+  "name": "Clothing rail",
+  "tag": "section",
+  "class": "section-clothing-rail",
+  "settings": [
+    { "type": "paragraph", "content": "Products hang from a rail and turn to face shoppers as they move along it. Picking one flips it to the back. Use each product's first image for the front and its second image for the back, ideally cut out on a transparent background." },
+    { "type": "text", "id": "eyebrow", "label": "Subheading", "default": "New season" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Pull something off the <em>rail</em>." },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Leave empty on a collection page to use that collection." },
+    { "type": "range", "id": "limit", "min": 4, "max": 16, "step": 1, "label": "Products on the rail", "default": 12 },
+    { "type": "checkbox", "id": "show_tags", "label": "Show price tags", "default": true },
+    { "type": "text", "id": "hint", "label": "Hint", "default": "Run along the rail. Pick a hanger, click to view the item." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the piece" },
+    { "type": "text", "id": "picked_label", "label": "Button label after a hanger is picked", "default": "Shop item" }
+  ],
+  "presets": [{ "name": "Clothing rail" }]
+}
+{% endschema %}

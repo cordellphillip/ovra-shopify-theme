@@ -1,0 +1,25 @@
+{
+  "sections": {
+    "rail": {
+      "type": "clothing-rail",
+      "settings": {
+        "eyebrow": "Clothing",
+        "heading": "Pull something off the <em>rail</em>.",
+        "limit": 12,
+        "show_tags": true,
+        "hint": "Run along the rail. Pick a hanger, click to view the item.",
+        "button_label": "Shop the piece"
+      }
+    },
+    "main": {
+      "type": "main-collection",
+      "settings": {
+        "count_label": "pieces"
+      }
+    }
+  },
+  "order": [
+    "rail",
+    "main"
+  ]
+}

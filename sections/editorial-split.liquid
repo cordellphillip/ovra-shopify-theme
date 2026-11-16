@@ -1,0 +1,53 @@
+{%- comment -%}
+  Editorial split: a large photo on one side, a soft panel on the other with a small inset photo,
+  a heading, a short paragraph and a link. Good for About pages and brand stories.
+{%- endcomment -%}
+<div class="editorial-split{% if section.settings.image_right %} editorial-split--reverse{% endif %}" style="--split-panel: {{ section.settings.panel_color }};">
+  <div class="editorial-split__media">
+    {%- if section.settings.image != blank -%}
+      {%- assign focal = section.settings.image.presentation.focal_point | prepend: 'object-position: ' -%}
+      {{ section.settings.image | image_url: width: 1800 | image_tag:
+        widths: '600, 900, 1200, 1500, 1800',
+        sizes: '(min-width: 750px) 50vw, 100vw',
+        loading: 'lazy',
+        class: 'editorial-split__img',
+        style: focal
+      }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'editorial-split__img placeholder-svg' }}
+    {%- endif -%}
+  </div>
+  <div class="editorial-split__panel">
+    <div class="editorial-split__content">
+      {%- if section.settings.inset != blank -%}
+        <div class="editorial-split__inset">
+          {{ section.settings.inset | image_url: width: 480 | image_tag: widths: '240, 360, 480', sizes: '180px', loading: 'lazy' }}
+        </div>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}<h2 class="editorial-split__heading">{{ section.settings.heading | escape }}</h2>{%- endif -%}
+      {%- if section.settings.text != blank -%}<div class="editorial-split__text rte">{{ section.settings.text }}</div>{%- endif -%}
+      {%- if section.settings.link_label != blank -%}
+        <a class="editorial-split__link" href="{{ section.settings.link | default: routes.all_products_collection_url }}">{{ section.settings.link_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Editorial split",
+  "tag": "section",
+  "class": "section-editorial-split",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Large image", "info": "Portrait or square works best. Set a focal point to control the crop." },
+    { "type": "checkbox", "id": "image_right", "label": "Put the large image on the right", "default": false },
+    { "type": "image_picker", "id": "inset", "label": "Small image", "info": "Optional. Shown above the heading." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Designed to outlast the season" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Pieces made from carefully chosen materials, built to stay in rotation long after the season ends.</p>" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Learn more" },
+    { "type": "url", "id": "link", "label": "Link" },
+    { "type": "color", "id": "panel_color", "label": "Panel color", "default": "#f0f0ee" }
+  ],
+  "presets": [{ "name": "Editorial split" }]
+}
+{% endschema %}

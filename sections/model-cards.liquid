@@ -1,0 +1,71 @@
+{%- comment -%}
+  Model cards: a row of on-model photos with a short label in the bottom-left corner.
+  Shows a set number per row; with more cards than that the row scrolls sideways
+  (swipe, or the arrow buttons) and snaps to each card.
+{%- endcomment -%}
+{%- liquid
+  assign per_row = section.settings.per_row
+  assign card_vw = 100 | divided_by: per_row
+  assign card_sizes = '(min-width: 990px) ' | append: card_vw | append: 'vw, (min-width: 750px) 45vw, 80vw'
+-%}
+<div class="block-section model-cards section-{{ section.id }}" data-card-scroller>
+  <div class="content">
+    {%- if section.settings.eyebrow != blank or section.settings.heading != blank -%}
+      <header class="model-cards__head">
+        {%- if section.settings.eyebrow != blank -%}<p class="model-cards__eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="model-cards__title">{{ section.settings.heading }}</h2>{%- endif -%}
+      </header>
+    {%- endif -%}
+    <div class="model-cards__frame">
+      <ul class="model-cards__track" style="--per-row: {{ per_row }}" data-card-track role="list">
+        {%- for block in section.blocks -%}
+          <li class="model-card" {{ block.shopify_attributes }}>
+            {%- if block.settings.link != blank -%}<a class="model-card__link" href="{{ block.settings.link }}">{%- endif -%}
+            {%- if block.settings.image != blank -%}
+              {%- assign card_alt = block.settings.image.alt | default: block.settings.label | remove: '#photo' | strip -%}
+              {{
+                block.settings.image
+                | image_url: width: 1400
+                | image_tag: widths: '400, 600, 800, 1000, 1400', sizes: card_sizes, loading: 'lazy', class: 'model-card__img', alt: card_alt, style: block.settings.crop_style
+              }}
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'model-card__img' }}
+            {%- endif -%}
+            {%- if block.settings.label != blank -%}<span class="model-card__label">{{ block.settings.label | escape }}</span>{%- endif -%}
+            {%- if block.settings.link != blank -%}</a>{%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+      <button type="button" class="model-cards__arrow model-cards__arrow--prev" data-card-prev aria-label="{{ 'general.slider.previous' | t }}" hidden>{% render 'icon', name: 'chevron-right' %}</button>
+      <button type="button" class="model-cards__arrow model-cards__arrow--next" data-card-next aria-label="{{ 'general.slider.next' | t }}" hidden>{% render 'icon', name: 'chevron-right' %}</button>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Model cards",
+  "tag": "section",
+  "class": "section-model-cards",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Lookbook" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Worn, not posed." },
+    { "type": "range", "id": "per_row", "label": "Cards per row on desktop", "min": 3, "max": 5, "step": 1, "default": 4 }
+  ],
+  "blocks": [
+    { "type": "card", "name": "Card", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "text", "id": "label", "label": "Label", "default": "Outerwear" },
+      { "type": "url", "id": "link", "label": "Link" },
+      { "type": "select", "id": "crop_style", "label": "Crop focus", "info": "Which part of a wide photo stays in the card", "options": [
+        { "value": "object-position: 50% 50%", "label": "Center" },
+        { "value": "object-position: 25% 50%", "label": "Left" },
+        { "value": "object-position: 75% 50%", "label": "Right" },
+        { "value": "object-position: 50% 20%", "label": "Top" }
+      ], "default": "object-position: 50% 50%" }
+    ] }
+  ],
+  "presets": [{ "name": "Model cards", "blocks": [{ "type": "card" }, { "type": "card" }, { "type": "card" }, { "type": "card" }] }]
+}
+{% endschema %}

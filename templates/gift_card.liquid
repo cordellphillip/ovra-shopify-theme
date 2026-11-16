@@ -1,0 +1,54 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    {%- assign initial = gift_card.initial_value | money -%}
+    <title>{{ 'gift_cards.title' | t: value: initial }} &ndash; {{ shop.name }}</title>
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+    {{ content_for_header }}
+  </head>
+  <body class="template-gift-card">
+    <main class="block-section narrow gift-card">
+      <p class="logo">{{ shop.name | escape }}</p>
+      <h1 class="page-title">{{ 'gift_cards.title' | t: value: initial }}</h1>
+
+      {%- if gift_card.enabled == false or gift_card.expired -%}
+        <p class="form-error">{{ 'gift_cards.expired' | t }}</p>
+      {%- elsif gift_card.expires_on -%}
+        {%- assign expires = gift_card.expires_on | date: format: 'date' -%}
+        <p>{{ 'gift_cards.expires_on' | t: date: expires }}</p>
+      {%- endif -%}
+
+      <p class="gift-card__label">{{ 'gift_cards.code_label' | t }}</p>
+      <p class="gift-card__code">{{ gift_card.code | format_code }}</p>
+
+      {%- assign balance = gift_card.balance | money -%}
+      <p>{{ 'gift_cards.balance' | t: value: balance }}</p>
+
+      <div class="gift-card__qr" data-identifier="{{ gift_card.qr_identifier }}" data-alt="{{ 'gift_cards.qr_alt' | t }}"></div>
+
+      <div class="gift-card__actions">
+        <a class="button button--solid" href="{{ shop.url }}">{{ 'gift_cards.shop_link' | t }}</a>
+        <button type="button" class="button" onclick="window.print()">{{ 'gift_cards.print' | t }}</button>
+      </div>
+
+      {%- if gift_card.pass_url -%}
+        <a href="{{ gift_card.pass_url }}" class="gift-card__wallet">
+          <img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="120" height="40" alt="{{ 'gift_cards.apple_wallet' | t }}" loading="lazy">
+        </a>
+      {%- endif -%}
+    </main>
+
+    <script>
+      window.addEventListener('load', () => {
+        const el = document.querySelector('.gift-card__qr');
+        if (!el || typeof QRCode === 'undefined') return;
+        new QRCode(el, { text: el.dataset.identifier, width: 120, height: 120, imageAltText: el.dataset.alt });
+      });
+    </script>
+  </body>
+</html>

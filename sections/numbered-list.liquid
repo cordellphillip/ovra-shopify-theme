@@ -1,0 +1,34 @@
+{%- comment -%} Numbered list: a heading and a row of short numbered points, such as values or steps. {%- endcomment -%}
+<div class="block-section numbered-list">
+  {%- if section.settings.heading != blank -%}
+    <div class="section-head"><h2 class="section-title">{{ section.settings.heading }}</h2></div>
+  {%- endif -%}
+  <ol class="numbered-list__items" style="--cols: {{ section.blocks.size | at_most: 4 | at_least: 1 }}">
+    {%- for block in section.blocks -%}
+      <li class="numbered-list__item" {{ block.shopify_attributes }}>
+        <span class="numbered-list__n" aria-hidden="true">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+        {%- if block.settings.title != blank -%}<h3 class="numbered-list__title">{{ block.settings.title | escape }}</h3>{%- endif -%}
+        {%- if block.settings.text != blank -%}<div class="numbered-list__text">{{ block.settings.text }}</div>{%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ol>
+</div>
+
+{% schema %}
+{
+  "name": "Numbered list",
+  "tag": "section",
+  "class": "section-numbered-list",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "What we stand for" }
+  ],
+  "blocks": [
+    { "type": "item", "name": "Item", "settings": [
+      { "type": "text", "id": "title", "label": "Title", "default": "A short promise" },
+      { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Explain it in a sentence or two.</p>" }
+    ] }
+  ],
+  "presets": [{ "name": "Numbered list", "blocks": [ { "type": "item" }, { "type": "item" }, { "type": "item" } ] }]
+}
+{% endschema %}

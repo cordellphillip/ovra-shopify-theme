@@ -1,0 +1,18 @@
+{%- comment -%} Heading and text: a heading on the left and longer text on the right. Stacks on small screens. {%- endcomment -%}
+<div class="block-section text-columns">
+  <div>{%- if section.settings.heading != blank -%}<h2 class="section-title">{{ section.settings.heading }}</h2>{%- endif -%}</div>
+  {%- if section.settings.text != blank -%}<div class="rte text-columns__text">{{ section.settings.text }}</div>{%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Heading and text",
+  "tag": "section",
+  "class": "section-text-columns",
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "How it's made" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Tell customers how your products come together, from first sketch to the day they ship.</p>" }
+  ],
+  "presets": [{ "name": "Heading and text" }]
+}
+{% endschema %}

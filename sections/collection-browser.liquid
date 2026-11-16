@@ -1,0 +1,287 @@
+{%- comment -%}
+  Collection browser: product details on the left, the product in the middle,
+  and a scrollable list of the collection on the right. The card that lines up
+  with the red marker is the one shown. Click, scroll, swipe or use the arrow
+  keys to browse; it works as a tab list for screen readers.
+{%- endcomment -%}
+{%- comment -%} On a product page with no collection picked: browse the product's most specific collection (the smallest one with at least four products), leaving the product itself out. {%- endcomment -%}
+{%- liquid
+  assign collection = section.settings.collection
+  assign limit = section.settings.limit
+  assign now_s = 'now' | date: '%s' | plus: 0
+  assign current_handle = ''
+  if template.name == 'product' and product != blank
+    assign current_handle = product.handle
+    if collection == blank
+      assign best_count = 100000
+      for c in product.collections
+        if c.products_count > 3 and c.products_count < best_count
+          assign collection = c
+          assign best_count = c.products_count
+        endif
+      endfor
+    endif
+  endif
+
+  if collection != blank and collection.products_count > 0
+    assign items = collection.products
+    if current_handle != ''
+      assign items = collection.products | where: 'handle', '__none__'
+      for p in collection.products
+        if p.handle != current_handle and items.size < limit
+          assign one = collection.products | where: 'handle', p.handle
+          assign items = items | concat: one
+        endif
+      endfor
+    endif
+    assign count = items.size
+    if count > limit
+      assign count = limit
+    endif
+  else
+    assign items = blank
+    assign count = 4
+  endif
+  assign uid = 'Browser-' | append: section.id
+-%}
+
+<collection-browser class="browser section-{{ section.id }}" data-start="{{ section.settings.start }}" data-autoplay="{{ section.settings.autoplay }}" data-interval="{{ section.settings.interval }}">
+  <div class="browser__top">
+    <p class="browser__label">{{ section.settings.label | escape }}</p>
+  </div>
+
+  <div class="browser__body">
+    <div class="browser__panels">
+      {%- for i in (1..count) -%}
+        {%- liquid
+          if items != blank
+            assign product = items[forloop.index0]
+          else
+            assign product = blank
+          endif
+          assign panel_id = uid | append: '-panel-' | append: forloop.index
+          assign tab_id = uid | append: '-tab-' | append: forloop.index
+          assign variant = product.selected_or_first_available_variant
+          assign subtitle = product.metafields.custom.subtitle.value
+          assign release = product.metafields.custom.release_date.value
+          assign upcoming = false
+          if release != blank
+            assign release_s = release | date: '%s' | plus: 0
+            if release_s > now_s
+              assign upcoming = true
+            endif
+          endif
+          assign color_values = ''
+          for option in product.options_with_values
+            assign oname = option.name | downcase
+            if oname == 'color' or oname == 'colour'
+              assign color_values = option.values | join: ' · '
+            endif
+          endfor
+          assign show_badge = false
+          if section.settings.badge_text != blank
+            if section.settings.badge_rule == 'all'
+              assign show_badge = true
+            elsif section.settings.badge_rule == 'tag' and product.tags contains section.settings.badge_tag
+              assign show_badge = true
+            elsif section.settings.badge_rule == 'upcoming' and upcoming
+              assign show_badge = true
+            endif
+          endif
+        -%}
+        <article
+          class="browser__panel{% if forloop.first %} is-active{% endif %}"
+          id="{{ panel_id }}"
+          role="tabpanel"
+          aria-labelledby="{{ tab_id }}"
+          data-panel
+          {% unless forloop.first %}hidden{% endunless %}
+        >
+          <div class="browser__info">
+            {%- if show_badge -%}
+              <span class="browser__badge"><span>{{ section.settings.badge_text | escape }}</span></span>
+            {%- endif -%}
+            <h3 class="showcase__title browser__title">
+              {%- if product != blank -%}
+                {%- assign title_suffix = '' -%}{%- if subtitle != blank -%}{%- assign title_suffix = ' — ' | append: subtitle -%}{%- endif -%}
+                {{ product.title | remove_last: title_suffix | escape }}
+                {%- if subtitle != blank -%}<span class="showcase__subtitle">{{ subtitle | escape }}</span>{%- endif -%}
+              {%- else -%}
+                {{ 'sections.browser.placeholder_title' | t: number: forloop.index }}
+              {%- endif -%}
+            </h3>
+            <span class="showcase__rule" aria-hidden="true"></span>
+
+            {%- if product != blank -%}
+              <dl class="specs browser__specs">
+                {%- if section.settings.show_sku and variant.sku != blank -%}
+                  <div><dt>{{ 'products.product.style' | t }}</dt><dd>{{ variant.sku | escape }}</dd></div>
+                {%- endif -%}
+                {%- if color_values != '' -%}
+                  <div><dt>{{ 'products.product.color' | t }}</dt><dd>{{ color_values | escape }}</dd></div>
+                {%- endif -%}
+                <div><dt>{{ 'products.product.retail_price' | t }}</dt><dd>{% render 'price', product: product %}</dd></div>
+                {%- if release != blank -%}
+                  <div><dt>{{ 'products.product.release_date' | t }}</dt><dd>{{ release | date: format: 'date' }}</dd></div>
+                {%- endif -%}
+              </dl>
+              {%- if section.settings.show_description and product.description != blank -%}
+                <p class="browser__desc">{{ product.description | strip_html | truncatewords: section.settings.description_words }}</p>
+              {%- endif -%}
+            {%- else -%}
+              <p class="browser__desc">{{ 'sections.browser.placeholder_text' | t }}</p>
+            {%- endif -%}
+
+            <div class="browser__actions">
+              {%- if upcoming -%}
+                {%- assign opens = release | date: format: 'month_day' -%}
+                {%- assign tip_id = panel_id | append: '-tip' -%}
+                <a class="button browser__cta" href="{{ product.url }}" aria-describedby="{{ tip_id }}">
+                  {{- 'sections.browser.opens' | t: date: opens -}}
+                </a>
+                <span class="browser__tip" id="{{ tip_id }}" role="tooltip">
+                  <strong>{{ section.settings.tooltip_heading | escape }}</strong>
+                  <span>{{ 'sections.browser.drop_opens' | t: date: opens }}</span>
+                </span>
+              {%- else -%}
+                <a class="button button--solid browser__cta" href="{{ product.url | default: routes.all_products_collection_url }}">
+                  {{- section.settings.button_label | escape -}}
+                </a>
+              {%- endif -%}
+              {%- if count > 1 -%}
+                <button type="button" class="browser__next" data-browser-next aria-label="{{ 'sections.browser.next' | t }}">
+                  {% render 'icon', name: 'arrow-right' %}
+                </button>
+              {%- endif -%}
+            </div>
+          </div>
+
+          <div class="browser__stage">
+            {%- if section.settings.show_disc -%}<span class="browser__disc" aria-hidden="true"></span>{%- endif -%}
+            {%- if product.featured_media -%}
+              {%- liquid
+                assign img_class = 'browser__image'
+                if product.featured_media.preview_image.aspect_ratio < 1.2
+                  assign img_class = 'browser__image browser__image--upright'
+                endif
+              -%}
+              {{
+                product.featured_media
+                | image_url: width: 1400
+                | image_tag:
+                  widths: '480, 720, 960, 1200, 1400',
+                  sizes: '(min-width: 990px) 40vw, 90vw',
+                  loading: 'lazy',
+                  class: img_class,
+                  alt: product.featured_media.alt | default: product.title
+              }}
+            {%- else -%}
+              {%- assign ph = 'product-' | append: forloop.index -%}
+              {{ ph | placeholder_svg_tag: 'browser__image browser__image--placeholder' }}
+            {%- endif -%}
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+
+    <div class="browser__rail">
+      <div class="browser__list" role="tablist" aria-orientation="vertical" aria-label="{{ section.settings.label | escape }}" data-browser-list>
+        {%- for i in (1..count) -%}
+          {%- liquid
+            if items != blank
+              assign product = items[forloop.index0]
+            else
+              assign product = blank
+            endif
+            assign panel_id = uid | append: '-panel-' | append: forloop.index
+            assign tab_id = uid | append: '-tab-' | append: forloop.index
+          -%}
+          <button
+            type="button"
+            class="browser__card{% if forloop.first %} is-active{% endif %}"
+            id="{{ tab_id }}"
+            role="tab"
+            aria-controls="{{ panel_id }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            data-tab
+          >
+            <span class="browser__thumb">
+              {%- if product.featured_media -%}
+                {{ product.featured_media | image_url: width: 200 | image_tag: alt: '', loading: 'lazy', width: 100, height: 75 }}
+              {%- else -%}
+                {%- assign ph = 'product-' | append: forloop.index -%}
+                {{ ph | placeholder_svg_tag }}
+              {%- endif -%}
+            </span>
+            <span class="browser__card-text">
+              <span class="browser__card-title">
+                {%- if product != blank -%}{{ product.title | escape }}{%- else -%}{{ 'sections.browser.placeholder_title' | t: number: forloop.index }}{%- endif -%}
+              </span>
+              {%- if product != blank -%}<span class="browser__card-price">{{ product.price | money }}</span>{%- endif -%}
+            </span>
+          </button>
+        {%- endfor -%}
+      </div>
+      <div class="browser__pager" aria-hidden="true">
+        <span class="browser__track"><span class="browser__fill" data-browser-fill style="--progress: {{ 1.0 | divided_by: count }}"></span></span>
+        <div class="pager-count"><ol>
+          {%- for i in (1..count) -%}
+            <li{% if forloop.first %} class="is-active"{% endif %} data-pager-item>{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</li>
+          {%- endfor -%}
+        </ol><span class="pager-count__total">/{% if count < 10 %}0{% endif %}{{ count }}</span></div>
+      </div>
+      <svg class="browser__curve" viewBox="0 0 120 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="BrowserFade-{{ section.id }}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+            <stop offset=".28" stop-color="currentColor" stop-opacity="1"/>
+            <stop offset=".72" stop-color="currentColor" stop-opacity="1"/>
+            <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path class="browser__arc" d="M130 0 A421 421 0 0 0 130 520" stroke="url(#BrowserFade-{{ section.id }})"/>
+        <path class="browser__arc-fill" data-arc-fill d=""/>
+        <path class="browser__marker" d="M6 260 L21 250.5 L21 269.5 Z"/>
+      </svg>
+      <p class="browser__arc-count" aria-hidden="true"><span data-arc-current>01</span> / {% if count < 10 %}0{% endif %}{{ count }}</p>
+    </div>
+  </div>
+</collection-browser>
+
+{% schema %}
+{
+  "name": "Collection browser",
+  "tag": "section",
+  "class": "section-collection-browser",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Label", "default": "The catalogue" },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "On a product page, leave blank to browse the collection the product is in." },
+    { "type": "range", "id": "limit", "min": 2, "max": 12, "step": 1, "label": "Products to show", "default": 6 },
+    { "type": "select", "id": "start", "label": "Starting product", "options": [
+      { "value": "middle", "label": "Middle of the list" },
+      { "value": "first", "label": "First in the list" }
+    ], "default": "middle", "info": "Starting in the middle shows cards above and below the selected one." },
+    { "type": "header", "content": "Product details" },
+    { "type": "checkbox", "id": "show_sku", "label": "Show SKU as style", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show description", "default": true },
+    { "type": "range", "id": "description_words", "min": 10, "max": 40, "step": 2, "label": "Description length", "unit": "wds", "default": 22 },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop now" },
+    { "type": "paragraph", "content": "Products with a future date in the custom.release_date metafield show an \"Opens\" button with a release note instead." },
+    { "type": "text", "id": "tooltip_heading", "label": "Release note heading", "default": "Not laced up yet." },
+    { "type": "header", "content": "Badge" },
+    { "type": "text", "id": "badge_text", "label": "Badge text", "info": "Keep it short, 3 to 5 letters. Leave blank to hide.", "default": "New" },
+    { "type": "select", "id": "badge_rule", "label": "Show badge on", "options": [
+      { "value": "all", "label": "All products" },
+      { "value": "tag", "label": "Products with a tag" },
+      { "value": "upcoming", "label": "Upcoming releases" }
+    ], "default": "all" },
+    { "type": "text", "id": "badge_tag", "label": "Tag", "info": "Used when the badge shows on products with a tag.", "default": "new" },
+    { "type": "header", "content": "Motion" },
+    { "type": "checkbox", "id": "show_disc", "label": "Show background circle", "default": true },
+    { "type": "checkbox", "id": "autoplay", "label": "Auto-advance products", "info": "Pauses on hover, focus and for visitors who prefer reduced motion.", "default": false },
+    { "type": "range", "id": "interval", "min": 3, "max": 10, "step": 1, "unit": "s", "label": "Time per product", "default": 5 }
+  ],
+  "presets": [{ "name": "Collection browser" }]
+}
+{% endschema %}

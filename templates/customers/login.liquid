@@ -1,0 +1,40 @@
+<div class="block-section narrow account-form">
+  <h1 class="page-title">{{ 'customer.login.title' | t }}</h1>
+
+  <div id="RecoverPassword" class="account-form__panel" hidden>
+    <h2>{{ 'customer.recover.title' | t }}</h2>
+    <p>{{ 'customer.recover.subtext' | t }}</p>
+    {%- form 'recover_customer_password' -%}
+      {%- if form.posted_successfully? -%}<p class="form-success" role="status">{{ 'customer.recover.success' | t }}</p>{%- endif -%}
+      <label class="field">{{ 'customer.fields.email' | t }}<input type="email" name="email" autocomplete="email" required></label>
+      <button class="button button--solid">{{ 'customer.recover.submit' | t }}</button>
+      <a href="#login" data-toggle-recover>{{ 'customer.recover.cancel' | t }}</a>
+    {%- endform -%}
+  </div>
+
+  <div id="CustomerLogin" class="account-form__panel">
+    {%- form 'customer_login', novalidate: 'novalidate' -%}
+      {%- if form.errors -%}<div class="form-error" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <label class="field">{{ 'customer.fields.email' | t }}<input type="email" name="customer[email]" autocomplete="email" required></label>
+      {%- if form.password_needed -%}
+        <label class="field">{{ 'customer.fields.password' | t }}<input type="password" name="customer[password]" autocomplete="current-password" required></label>
+        <a href="#recover" data-toggle-recover>{{ 'customer.login.forgot' | t }}</a>
+      {%- endif -%}
+      <button class="button button--solid">{{ 'customer.log_in' | t }}</button>
+      <a href="{{ routes.account_register_url }}">{{ 'customer.register.title' | t }}</a>
+    {%- endform -%}
+  </div>
+
+  {%- if shop.checkout.guest_login -%}
+    {%- form 'guest_login' -%}<button class="button">{{ 'customer.login.guest' | t }}</button>{%- endform -%}
+  {%- endif -%}
+</div>
+<script>
+  document.querySelectorAll('[data-toggle-recover]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const r = document.getElementById('RecoverPassword'), l = document.getElementById('CustomerLogin');
+    r.hidden = !r.hidden; l.hidden = !r.hidden ? true : false;
+    (r.hidden ? l : r).querySelector('input')?.focus();
+  }));
+  if (location.hash === '#recover') document.querySelector('[data-toggle-recover]')?.click();
+</script>

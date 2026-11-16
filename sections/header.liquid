@@ -1,0 +1,210 @@
+{%- assign menu = section.settings.menu -%}
+<header class="header{% if section.settings.sticky %} header--sticky{% endif %}" data-header>
+  <div class="header__inner">
+    <details class="header__drawer" data-drawer>
+      <summary class="icon-button" aria-label="{{ 'sections.header.menu' | t }}">
+        {% render 'icon', name: 'menu' %}
+      </summary>
+      <div class="drawer" role="dialog" aria-label="{{ 'sections.header.menu' | t }}">
+        <nav aria-label="{{ 'sections.header.menu' | t }}">
+          <ul class="drawer__list">
+            {%- for link in menu.links -%}
+              <li>
+                {%- if link.links.size > 0 -%}
+                  <details class="drawer__group">
+                    <summary>{{ link.title | escape }}{% render 'icon', name: 'chevron-down' %}</summary>
+                    {%- assign title_start = link.title | downcase | slice: 0, 4 -%}
+                    <a class="drawer__all" href="{{ link.url }}">
+                      {%- if title_start == 'all ' -%}{{ link.title | downcase | prepend: 'Shop ' | escape }}{%- else -%}{{ 'sections.header.shop_all' | t: title: link.title }}{%- endif -%}
+                    </a>
+                    {%- for child in link.links -%}
+                      <div class="drawer__section">
+                        <a class="drawer__heading" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                        {%- if child.links.size > 0 -%}
+                          <ul>
+                            {%- for grandchild in child.links -%}
+                              <li><a href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </div>
+                    {%- endfor -%}
+                  </details>
+                {%- else -%}
+                  <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      </div>
+    </details>
+
+    {%- assign logo_tag = 'div' -%}
+    {%- if request.page_type == 'index' -%}{%- assign logo_tag = 'p' -%}{%- endif -%}
+    <{{ logo_tag }} class="header__logo">
+      <a href="{{ routes.root_url }}" class="logo">
+        {%- if section.settings.logo != blank -%}
+          {%- assign logo_h = section.settings.logo_width | divided_by: section.settings.logo.aspect_ratio | round -%}
+          {{
+            section.settings.logo
+            | image_url: width: 600
+            | image_tag:
+              widths: '150, 300, 450, 600',
+              width: section.settings.logo_width,
+              height: logo_h,
+              alt: shop.name,
+              style: 'max-width: none;'
+          }}
+        {%- else -%}
+          {% render 'icon', name: 'logo-mark' %}
+          <span class="logo__text">{{ shop.name | escape }}</span>
+        {%- endif -%}
+      </a>
+    </{{ logo_tag }}>
+
+    <nav class="header__nav" aria-label="{{ 'sections.header.primary' | t }}" data-mega-nav>
+      <ul>
+        {%- for link in menu.links -%}
+          <li class="header__item">
+            {%- if link.links.size > 0 -%}
+              {%- assign mega_id = 'MegaMenu-' | append: forloop.index -%}
+              <button
+                type="button"
+                class="header__link{% if link.active or link.child_active %} is-active{% endif %}"
+                aria-expanded="false"
+                aria-controls="{{ mega_id }}"
+                data-mega-toggle
+                {%- unless link.url == '#' or link.url == blank %} data-href="{{ link.url }}"{% endunless %}
+              >
+                {{- link.title | escape -}}
+              </button>
+              <div class="mega" id="{{ mega_id }}" data-mega hidden>
+                {%- liquid
+                assign mega_cols = link.links.size
+                if mega_cols < 4
+                  assign mega_cols = 4
+                endif
+                assign title_start = link.title | downcase | slice: 0, 4
+                if title_start == 'all '
+                  assign shop_all_label = link.title | downcase | prepend: 'Shop ' | escape
+                else
+                  assign shop_all_label = 'sections.header.shop_all' | t: title: link.title
+                endif
+              -%}
+              <div class="mega__inner" style="--mega-cols: {{ mega_cols }}">
+                  {%- for child in link.links -%}
+                    <div class="mega__col">
+                      <a class="mega__heading" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                      {%- if child.links.size > 0 -%}
+                        <ul class="mega__list">
+                          {%- for grandchild in child.links -%}
+                            {%- liquid
+                              assign featured = false
+                              if section.settings.highlight_link != blank
+                                assign a = grandchild.title | strip | downcase
+                                assign b = section.settings.highlight_link | strip | downcase
+                                if a == b
+                                  assign featured = true
+                                endif
+                              endif
+                            -%}
+                            <li>
+                              <a class="mega__link{% if featured %} mega__link--featured{% endif %}" href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>
+                                {{- grandchild.title | escape -}}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                    </div>
+                  {%- endfor -%}
+                  <a class="mega__all link-arrow" href="{{ link.url }}">{{ shop_all_label }}{% render 'icon', name: 'arrow-right' %}</a>
+                </div>
+              </div>
+            {%- else -%}
+              <a href="{{ link.url }}" class="header__link{% if link.active %} is-active{% endif %}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div class="header__icons">
+      {%- if section.settings.enable_predictive_search -%}
+        <details class="search-modal" data-search-modal>
+          <summary class="icon-button header__search">
+            {% render 'icon', name: 'search' %}<span class="visually-hidden">{{ 'general.search.title' | t }}</span>
+          </summary>
+          <div class="search-modal__panel" role="dialog" aria-modal="true" aria-label="{{ 'general.search.title' | t }}">
+            <predictive-search class="search-modal__inner" data-limit="{{ section.settings.predictive_limit }}">
+              <form action="{{ routes.search_url }}" method="get" role="search" class="search-modal__form">
+                <label class="visually-hidden" for="HeaderSearch-{{ section.id }}">{{ 'general.search.title' | t }}</label>
+                <input
+                  id="HeaderSearch-{{ section.id }}"
+                  class="search-modal__input"
+                  type="search"
+                  name="q"
+                  value="{{ search.terms | escape }}"
+                  placeholder="{{ 'general.search.placeholder' | t }}"
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-controls="PredictiveResults-{{ section.id }}"
+                  aria-autocomplete="list"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  data-predictive-input
+                >
+                <input type="hidden" name="options[prefix]" value="last">
+                <button type="submit" class="icon-button" aria-label="{{ 'general.search.submit' | t }}">{% render 'icon', name: 'arrow-right' %}</button>
+                <button type="button" class="icon-button" aria-label="{{ 'general.search.close' | t }}" data-search-close>{% render 'icon', name: 'close' %}</button>
+              </form>
+              <div id="PredictiveResults-{{ section.id }}" class="predictive" data-predictive-results aria-live="polite"></div>
+            </predictive-search>
+          </div>
+        </details>
+      {%- else -%}
+        <a href="{{ routes.search_url }}" class="icon-button header__search">
+          {% render 'icon', name: 'search' %}<span class="visually-hidden">{{ 'general.search.title' | t }}</span>
+        </a>
+      {%- endif -%}
+      {%- if shop.customer_accounts_enabled -%}
+        <div class="header__account">
+          <shopify-account menu="{{ section.settings.customer_account_menu.handle | default: 'customer-account-main-menu' }}">
+            <span slot="signed-out-avatar" class="icon-button">
+              {% render 'icon', name: 'account' %}<span class="visually-hidden">{{ 'customer.log_in' | t }}</span>
+            </span>
+          </shopify-account>
+        </div>
+      {%- endif -%}
+      <a href="{{ routes.cart_url }}" class="icon-button header__cart" data-cart-link>
+        {% render 'icon', name: 'cart' %}
+        <span class="visually-hidden">{{ 'general.cart.title' | t }},</span>
+        <span class="cart-count{% if cart.item_count == 0 %} is-empty{% endif %}" data-cart-count>{{ cart.item_count }}</span>
+        <span class="visually-hidden">{{ 'general.cart.items_label' | t }}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo image" },
+    { "type": "range", "id": "logo_width", "min": 50, "max": 250, "step": 5, "unit": "px", "label": "Logo width", "default": 110 },
+    { "type": "link_list", "id": "menu", "label": "Main menu", "default": "main-menu", "info": "Nest links two levels deep to build dropdowns, for example Shoes > Running > Trail." },
+    { "type": "text", "id": "highlight_link", "label": "Highlighted dropdown link", "info": "Type the exact name of a dropdown link, such as a new launch, to show it in the button color. Leave blank for none." },
+    { "type": "checkbox", "id": "sticky", "label": "Sticky header", "default": false },
+    { "type": "header", "content": "Search" },
+    { "type": "checkbox", "id": "enable_predictive_search", "label": "Show search suggestions", "info": "Suggests products, collections and pages as customers type.", "default": true },
+    { "type": "range", "id": "predictive_limit", "min": 2, "max": 8, "step": 1, "label": "Products in suggestions", "default": 4 },
+    { "type": "header", "content": "Customer accounts" },
+    { "type": "link_list", "id": "customer_account_menu", "label": "Customer account menu", "info": "Links shown when customers open their account from the header.", "default": "customer-account-main-menu" }
+  ]
+}
+{% endschema %}

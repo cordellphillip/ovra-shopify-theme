@@ -1,0 +1,402 @@
+{%- comment -%}
+  Product page. Same XD layout as the hero (details column + turntable stage),
+  but every element in the details column is a block merchants can reorder,
+  hide or extend from the theme editor.
+{%- endcomment -%}
+{%- liquid
+  assign rail_count = 0
+  assign rail_current_id = product.selected_or_first_available_variant.featured_media.id | default: product.featured_media.id
+  assign rail_widths = '480,720,960,1200,1400' | split: ','
+  assign media_still = false
+  if section.settings.media_style == 'still'
+    assign media_still = true
+  endif
+  if section.settings.show_media_rail and media_still
+    for media in product.media
+      if media.media_type == 'image'
+        unless media.alt contains '#spin'
+          assign rail_count = rail_count | plus: 1
+        endunless
+      endif
+    endfor
+  endif
+-%}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign form_id = 'ProductForm-' | append: section.id
+  assign color_position = 0
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'color' or option_name == 'colour'
+      assign color_position = option.position
+    endif
+  endfor
+  assign subtitle = product.metafields.custom.subtitle.value
+  assign release = product.metafields.custom.release_date.value
+  assign wordmark = section.settings.wordmark | default: shop.name
+-%}
+
+<section class="product-page section-{{ section.id }}">
+  <div class="showcase{% if rail_count > 1 %} showcase--rail{% endif %}" data-showcase>
+    <div class="showcase__details">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {% render block %}
+
+          {%- when 'title' -%}
+            {%- assign title_suffix = '' -%}{%- if block.settings.show_subtitle and subtitle != blank -%}{%- assign title_suffix = ' — ' | append: subtitle -%}{%- endif -%}
+            <h1 class="showcase__title" {{ block.shopify_attributes }}>
+              {{- product.title | remove_last: title_suffix | escape -}}
+              {%- if block.settings.show_subtitle and subtitle != blank -%}<span class="showcase__subtitle">{{ subtitle | escape }}</span>{%- endif -%}
+            </h1>
+            {%- if block.settings.show_rule -%}<span class="showcase__rule" aria-hidden="true"></span>{%- endif -%}
+
+          {%- when 'vendor' -%}
+            <p class="eyebrow" {{ block.shopify_attributes }}>{{ product.vendor | escape }}</p>
+
+          {%- when 'price' -%}
+            <div class="product-price" {{ block.shopify_attributes }}>
+              {% render 'price', product: product, variant: current_variant %}
+              {%- if cart.taxes_included -%}
+                <p class="product-price__tax">{{ 'products.product.taxes_included' | t }}</p>
+              {%- endif -%}
+              {%- assign installments_id = 'Installments-' | append: section.id -%}
+              {%- form 'product', product, id: installments_id, class: 'showcase__installments' -%}
+                <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+                {{ form | payment_terms }}
+              {%- endform -%}
+            </div>
+
+          {%- when 'specs' -%}
+            <dl class="specs" {{ block.shopify_attributes }}>
+              {%- if block.settings.show_sku -%}
+                <div{% if current_variant.sku == blank %} hidden{% endif %} data-spec-sku-row>
+                  <dt>{{ 'products.product.style' | t }}</dt><dd data-spec-sku>{{ current_variant.sku }}</dd>
+                </div>
+              {%- endif -%}
+              {%- if block.settings.show_color and color_position > 0 -%}
+                {%- assign color_key = 'option' | append: color_position -%}
+                <div><dt>{{ 'products.product.color' | t }}</dt><dd data-spec-color>{{ current_variant[color_key] }}</dd></div>
+              {%- endif -%}
+              {%- if block.settings.show_price -%}
+                <div><dt>{{ 'products.product.retail_price' | t }}</dt><dd>{% render 'price', product: product, variant: current_variant %}</dd></div>
+              {%- endif -%}
+              {%- if block.settings.show_release and release != blank -%}
+                <div><dt>{{ 'products.product.release_date' | t }}</dt><dd>{{ release | date: format: 'date' }}</dd></div>
+              {%- endif -%}
+            </dl>
+
+          {%- when 'variant_picker' -%}
+            {%- unless product.has_only_default_variant -%}
+              {%- assign compact = false -%}
+              {%- if block.settings.layout == 'compact' -%}{%- assign compact = true -%}{%- endif -%}
+              <div class="variant-picker{% if compact %} variant-picker--compact{% endif %}" {{ block.shopify_attributes }}>
+                {%- for option in product.options_with_values -%}
+                  {%- assign input_name = form_id | append: '-option-' | append: option.position -%}
+                  {%- if option.position == color_position and block.settings.color_style == 'swatches' -%}
+                    <fieldset class="swatches">
+                      <legend class="variant-picker__label{% if compact %} visually-hidden{% endif %}">{{ option.name }}: <span data-spec-color>{{ option.selected_value }}</span></legend>
+                      {%- for value in option.values -%}
+                        {%- liquid
+                          assign swatch_style = ''
+                          if value.swatch.image
+                            assign swatch_img = value.swatch.image | image_url: width: 60
+                            assign swatch_style = 'background-image: url(' | append: swatch_img | append: ');'
+                          elsif value.swatch.color
+                            assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
+                          endif
+                        -%}
+                        <label class="swatch{% if swatch_style == '' %} swatch--text{% endif %}" title="{{ value | escape }}"{% if swatch_style != '' %} style="{{ swatch_style }}"{% endif %}>
+                          <input type="radio" name="{{ input_name }}" value="{{ value | escape }}" data-option-position="{{ option.position }}"{% if option.selected_value == value %} checked{% endif %}>
+                          <span{% if swatch_style != '' %} class="visually-hidden"{% endif %}>{{ value | escape }}</span>
+                        </label>
+                      {%- endfor -%}
+                    </fieldset>
+                  {%- else -%}
+                    <div class="variant-picker__select">
+                      <label class="variant-picker__label{% if compact %} visually-hidden{% endif %}" for="{{ input_name }}">{{ option.name }}</label>
+                      <span class="select">
+                        <select id="{{ input_name }}" data-option-position="{{ option.position }}">
+                          {%- for value in option.values -%}
+                            <option value="{{ value | escape }}"{% if option.selected_value == value %} selected{% endif %}>{% if compact %}{{ option.name }}: {% endif %}{{ value }}</option>
+                          {%- endfor -%}
+                        </select>
+                      </span>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            {%- endunless -%}
+
+          {%- when 'buy_buttons' -%}
+            <div class="product-buy" {{ block.shopify_attributes }}>
+              {%- form 'product', product, id: form_id, class: 'showcase__form', data-product-form: '', novalidate: 'novalidate' -%}
+                <input type="hidden" name="id" value="{{ current_variant.id }}" data-variant-id>
+
+                {%- if product.selling_plan_groups.size > 0 -%}
+                  <fieldset class="selling-plans">
+                    <legend class="variant-picker__label">{{ 'products.product.purchase_options' | t }}</legend>
+                    {%- unless product.requires_selling_plan -%}
+                      <label class="facet__option">
+                        <input type="radio" name="selling_plan" value="" checked>
+                        <span>{{ 'products.product.one_time' | t }}</span>
+                      </label>
+                    {%- endunless -%}
+                    {%- for group in product.selling_plan_groups -%}
+                      {%- for plan in group.selling_plans -%}
+                        <label class="facet__option">
+                          <input type="radio" name="selling_plan" value="{{ plan.id }}"{% if product.requires_selling_plan and forloop.first and forloop.parentloop.first %} checked{% endif %}>
+                          <span>{{ group.name | escape }}: {{ plan.name | escape }}</span>
+                        </label>
+                      {%- endfor -%}
+                    {%- endfor -%}
+                  </fieldset>
+                {%- endif -%}
+
+                {%- if product.gift_card? and block.settings.show_gift_card_recipient -%}
+                  {% render 'gift-card-recipient', form: form, section_id: section.id %}
+                {%- endif -%}
+
+                <div class="showcase__buy">
+                  {%- assign qty_id = 'Quantity-' | append: section.id -%}
+                  {%- if block.settings.show_quantity == false -%}
+                    <input type="hidden" name="quantity" value="1">
+                  {%- else -%}
+                    <label class="visually-hidden" for="{{ qty_id }}">{{ 'products.product.quantity' | t }}</label>
+                    <input class="qty-input" id="{{ qty_id }}" type="number" name="quantity" value="1" min="1" inputmode="numeric">
+                  {%- endif -%}
+                  <button type="submit" name="add" class="button" data-add-button{% unless current_variant.available %} disabled{% endunless %}>
+                    <span data-add-label>
+                      {%- if current_variant.available -%}{{ 'products.product.add_to_cart' | t }}{%- else -%}{{ 'products.product.sold_out' | t }}{%- endif -%}
+                    </span>
+                  </button>
+                </div>
+                <p class="form-error" role="alert" data-form-error></p>
+                {%- if block.settings.show_dynamic_checkout -%}
+                  <div class="showcase__dynamic">{{ form | payment_button }}</div>
+                {%- endif -%}
+              {%- endform -%}
+            </div>
+
+          {%- when 'pickup' -%}
+            {%- assign pickup = current_variant.store_availabilities | where: 'pick_up_enabled', true -%}
+            <div class="pickup" {{ block.shopify_attributes }} data-pickup>
+              {%- for availability in pickup limit: 1 -%}
+                <p>
+                  {%- if availability.available -%}
+                    {{ 'products.product.pickup.available' | t: location: availability.location.name, time: availability.pick_up_time }}
+                  {%- else -%}
+                    {{ 'products.product.pickup.unavailable' | t: location: availability.location.name }}
+                  {%- endif -%}
+                </p>
+              {%- endfor -%}
+            </div>
+
+          {%- when 'description' -%}
+            {%- if product.description != blank -%}
+              <div class="product-page__description" {{ block.shopify_attributes }}>
+                {%- if block.settings.heading != blank -%}<h2 class="eyebrow">{{ block.settings.heading | escape }}</h2>{%- endif -%}
+                <div class="rte">{{ product.description }}</div>
+              </div>
+            {%- endif -%}
+
+          {%- when 'text' -%}
+            <div class="rte product-page__text" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+
+          {%- when 'collapsible' -%}
+            <details class="product-accordion" {{ block.shopify_attributes }}>
+              <summary>{{ block.settings.heading | escape }}{% render 'icon', name: 'chevron-down' %}</summary>
+              <div class="rte">
+                {{- block.settings.content -}}
+                {{- block.settings.page.content -}}
+              </div>
+            </details>
+
+          {%- when 'complementary' -%}
+            <product-recommendations
+              class="complementary"
+              data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ block.settings.limit }}&intent=complementary"
+              {{ block.shopify_attributes }}
+            >
+              {%- if recommendations.performed and recommendations.products_count > 0 -%}
+                <h2 class="eyebrow">{{ block.settings.heading | escape }}</h2>
+                <ul class="complementary__list">
+                  {%- for rec in recommendations.products -%}
+                    <li>
+                      <a class="complementary__item" href="{{ rec.url }}">
+                        {%- if rec.featured_media -%}
+                          {{ rec.featured_media | image_url: width: 140 | image_tag: alt: '', width: 70, height: 70, loading: 'lazy' }}
+                        {%- endif -%}
+                        <span>{{ rec.title | escape }}</span>
+                        {% render 'price', product: rec %}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </product-recommendations>
+
+          {%- when 'custom_liquid' -%}
+            <div class="product-page__liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+        {%- endcase -%}
+      {%- endfor -%}
+
+      <script type="application/json" data-product-json>{{ product | json }}</script>
+    </div>
+
+    <div class="showcase__stage">
+      {%- if section.settings.show_disc -%}<span class="showcase__disc" aria-hidden="true"></span>{%- endif -%}
+      {%- if section.settings.show_wordmark and wordmark != blank -%}
+        <span class="showcase__wordmark" aria-hidden="true">{{ wordmark | escape }}</span>
+      {%- endif -%}
+      {%- if section.settings.show_ring -%}
+        <svg class="showcase__ring" viewBox="1.03 5.8 21.94 12.4" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-14 12 12)" stroke-dasharray="45.98 9"/></svg>
+      {%- endif -%}
+      {% render 'turntable', product: product, speed: section.settings.rotation_speed,
+    still: media_still, loading: 'eager' %}
+    </div>
+
+    {%- if rail_count > 1 -%}
+      <nav class="hero__rail product-rail{% if rail_count > 4 %} hero__rail--scroll{% endif %}" aria-label="{{ 'products.product.gallery' | t }}" data-media-rail>
+        <button type="button" class="hero__chev" data-media-prev aria-label="{{ 'sections.hero.previous' | t }}">{% render 'icon', name: 'chevron-up' %}</button>
+        <ol class="hero__thumbs">
+          {%- assign rail_i = 0 -%}
+          {%- for media in product.media -%}
+            {%- if media.media_type != 'image' or media.alt contains '#spin' -%}{%- continue -%}{%- endif -%}
+            <li>
+              <button
+                type="button"
+                class="hero__thumb"
+                data-media-src="{{ media.preview_image | image_url: width: 1400 }}"{% if media.alt contains '#photo' %} data-media-photo{% endif %}
+                data-media-srcset="{% for w in rail_widths %}{% assign wn = w | plus: 0 %}{{ media.preview_image | image_url: width: wn }} {{ wn }}w{% unless forloop.last %}, {% endunless %}{% endfor %}"
+                data-media-id="{{ media.id }}"
+                {% if media.id == rail_current_id %}aria-current="true"{% endif %}
+              >
+                <span class="hero__blob" aria-hidden="true"></span>
+                {{ media.preview_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 80, height: 80 }}
+                <span class="visually-hidden">{{ media.alt | remove: '#photo' | strip | default: product.title | escape }}</span>
+              </button>
+            </li>
+            {%- assign rail_i = rail_i | plus: 1 -%}
+          {%- endfor -%}
+        </ol>
+        <button type="button" class="hero__chev" data-media-next aria-label="{{ 'sections.hero.next' | t }}">{% render 'icon', name: 'chevron-down' %}</button>
+      </nav>
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.show_gallery -%}
+    {%- liquid
+      assign turntable_model = product.media | where: 'media_type', 'model' | first
+      assign gallery_count = 0
+      for media in product.media
+        unless media.alt contains '#spin' or media.id == turntable_model.id
+          assign gallery_count = gallery_count | plus: 1
+        endunless
+      endfor
+    -%}
+    {%- if gallery_count > 1 -%}
+      <ul class="product-gallery" aria-label="{{ 'products.product.gallery' | t }}" data-product-gallery>
+        {%- for media in product.media -%}
+          {%- if media.alt contains '#spin' or media.id == turntable_model.id -%}{%- continue -%}{%- endif -%}
+          <li class="product-gallery__item product-gallery__item--{{ media.media_type }}" data-media-id="{{ media.id }}">
+            {%- case media.media_type -%}
+              {%- when 'image' -%}
+                {{
+                  media
+                  | image_url: width: 1200
+                  | image_tag:
+                    widths: '400, 600, 800, 1000, 1200',
+                    sizes: '(min-width: 990px) 33vw, 90vw',
+                    loading: 'lazy',
+                    alt: media.alt | default: product.title
+                }}
+              {%- when 'video' -%}
+                {{ media | video_tag: controls: true, preload: 'none', image_size: '1000x' }}
+              {%- when 'external_video' -%}
+                {{ media | external_video_url: rel: 0 | external_video_tag: loading: 'lazy', title: product.title }}
+              {%- when 'model' -%}
+                {{ media | model_viewer_tag: image_size: '1000x', reveal: 'interaction', toggleable: true, alt: product.title }}
+            {%- endcase -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  {%- endif -%}
+</section>
+
+<script type="application/ld+json">{{ product | structured_data }}</script>
+
+{% schema %}
+{
+  "name": "Product information",
+  "tag": "div",
+  "class": "section-main-product",
+  "settings": [
+    { "type": "header", "content": "Turntable" },
+    { "type": "paragraph", "content": "Add a 3D model to the product, or upload 6 or more photos with \"#spin\" in their alt text, for a full 360° spin. A product with one photo gets a gentle sway. [Learn more](https://docs.google.com/document/d/1YMesT5TczbDc8ZB-E1cm3wOqjtTL6SGQ8F5Dfxc0New/edit?usp=sharing)" },
+    { "type": "select", "id": "media_style", "label": "Product media", "options": [ { "value": "still", "label": "Still image" }, { "value": "spin", "label": "360° spin when available" } ], "default": "still" },
+    { "type": "range", "id": "rotation_speed", "min": 10, "max": 90, "step": 5, "unit": "°/s", "label": "Rotation speed", "default": 30 },
+    { "type": "checkbox", "id": "show_ring", "label": "Show orbit ring", "default": true },
+    { "type": "checkbox", "id": "show_disc", "label": "Show background circle", "default": true },
+    { "type": "checkbox", "id": "show_wordmark", "label": "Show background wordmark", "default": true },
+    { "type": "text", "id": "wordmark", "label": "Wordmark", "info": "Keep it short, 3 to 5 letters. Leave blank to use your store name." },
+    { "type": "header", "content": "Media" },
+    { "type": "checkbox", "id": "show_media_rail", "label": "Show photo rail beside the product", "info": "Round thumbnails to the right of the product. Picking one shows that photo. Works with the Still image product media.", "default": false },
+    { "type": "checkbox", "id": "show_gallery", "label": "Show media gallery", "info": "Shows the product's other photos, videos and 3D models below.", "default": true }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    { "type": "title", "name": "Title", "limit": 1, "settings": [
+      { "type": "checkbox", "id": "show_subtitle", "label": "Show subtitle", "info": "Uses the custom.subtitle product metafield.", "default": true },
+      { "type": "checkbox", "id": "show_rule", "label": "Show divider line", "default": true }
+    ] },
+    { "type": "vendor", "name": "Vendor", "limit": 1, "settings": [] },
+    { "type": "price", "name": "Price", "limit": 1, "settings": [
+      { "type": "paragraph", "content": "Includes the tax note and Shop Pay Installments message when they apply." }
+    ] },
+    { "type": "specs", "name": "Product specs", "limit": 1, "settings": [
+      { "type": "checkbox", "id": "show_sku", "label": "Show SKU as style", "default": true },
+      { "type": "checkbox", "id": "show_color", "label": "Show selected color", "default": true },
+      { "type": "checkbox", "id": "show_price", "label": "Show price", "default": false },
+      { "type": "checkbox", "id": "show_release", "label": "Show release date", "info": "Uses the custom.release_date product metafield.", "default": true }
+    ] },
+    { "type": "variant_picker", "name": "Variant picker", "limit": 1, "settings": [
+      { "type": "select", "id": "color_style", "label": "Color option style", "options": [
+        { "value": "swatches", "label": "Swatches" },
+        { "value": "dropdown", "label": "Dropdown" }
+      ], "default": "swatches" },
+      { "type": "select", "id": "layout", "label": "Layout", "options": [
+        { "value": "stacked", "label": "Labels above each option" },
+        { "value": "compact", "label": "Compact" }
+      ], "default": "stacked", "info": "Compact shows color swatches without a label and other options as \"Size: M\" pills." }
+    ] },
+    { "type": "buy_buttons", "name": "Buy buttons", "limit": 1, "settings": [
+      { "type": "checkbox", "id": "show_quantity", "label": "Show quantity selector", "default": true },
+      { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout buttons", "info": "Shows the customer's preferred payment method, such as Shop Pay or Apple Pay.", "default": true },
+      { "type": "checkbox", "id": "show_gift_card_recipient", "label": "Show recipient form for gift cards", "info": "Lets customers send a gift card to someone on a chosen date.", "default": true }
+    ] },
+    { "type": "pickup", "name": "Pickup availability", "limit": 1, "settings": [] },
+    { "type": "description", "name": "Description", "limit": 1, "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Product details" }
+    ] },
+    { "type": "collapsible", "name": "Collapsible tab", "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Shipping and returns" },
+      { "type": "richtext", "id": "content", "label": "Content" },
+      { "type": "page", "id": "page", "label": "Content from page" }
+    ] },
+    { "type": "text", "name": "Text", "settings": [
+      { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Use this block to add a short note, such as sizing advice.</p>" }
+    ] },
+    { "type": "complementary", "name": "Complementary products", "limit": 1, "settings": [
+      { "type": "paragraph", "content": "Choose complementary products in the Search and Discovery app." },
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Pairs well with" },
+      { "type": "range", "id": "limit", "min": 1, "max": 6, "step": 1, "label": "Products to show", "default": 3 }
+    ] },
+    { "type": "custom_liquid", "name": "Custom Liquid", "settings": [
+      { "type": "liquid", "id": "custom_liquid", "label": "Custom Liquid", "info": "Add app snippets or other Liquid code." }
+    ] }
+  ]
+}
+{% endschema %}

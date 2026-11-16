@@ -1,0 +1,105 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": {
+          "type": "title",
+          "settings": {
+            "show_subtitle": true,
+            "show_rule": true
+          }
+        },
+        "specs": {
+          "type": "specs",
+          "settings": {
+            "show_sku": true,
+            "show_color": true,
+            "show_price": true,
+            "show_release": true
+          }
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "color_style": "swatches",
+            "layout": "compact"
+          }
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_dynamic_checkout": false,
+            "show_gift_card_recipient": true,
+            "show_quantity": false
+          }
+        },
+        "pickup": {
+          "type": "pickup",
+          "settings": {}
+        },
+        "complementary": {
+          "type": "complementary",
+          "settings": {
+            "heading": "Pairs well with",
+            "limit": 3
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {
+            "heading": "Product details"
+          }
+        }
+      },
+      "block_order": [
+        "title",
+        "specs",
+        "description",
+        "variant_picker",
+        "buy_buttons",
+        "pickup",
+        "complementary"
+      ],
+      "settings": {
+        "rotation_speed": 30,
+        "show_ring": false,
+        "show_disc": true,
+        "show_wordmark": true,
+        "wordmark": "",
+        "show_gallery": false,
+        "show_media_rail": true
+      }
+    },
+    "recommendations": {
+      "type": "product-recommendations",
+      "settings": {
+        "heading": "Complete the look",
+        "limit": 3,
+        "columns": 3,
+        "show_view_all": true
+      }
+    },
+    "more": {
+      "type": "collection-browser",
+      "settings": {
+        "label": "Shop more",
+        "limit": 6,
+        "start": "middle",
+        "show_sku": true,
+        "show_description": true,
+        "description_words": 22,
+        "button_label": "Shop now",
+        "badge_text": "",
+        "show_disc": true,
+        "autoplay": false,
+        "interval": 5
+      }
+    }
+  },
+  "order": [
+    "main",
+    "more",
+    "recommendations"
+  ]
+}

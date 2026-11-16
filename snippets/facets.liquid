@@ -1,0 +1,68 @@
+{%- comment -%}
+  Storefront filtering + sorting. Works without JavaScript (submit button);
+  with JavaScript the form submits itself on change.
+  Accepts: results (collection or search), sort_by (current value), clear_url
+{%- endcomment -%}
+<form class="facets" method="get" data-facets>
+  {%- if results.terms -%}<input type="hidden" name="q" value="{{ results.terms | escape }}">{%- endif -%}
+
+  {%- if results.filters.size > 0 -%}
+    <div class="facets__filters">
+      {%- for filter in results.filters -%}
+        {%- case filter.type -%}
+          {%- when 'list', 'boolean' -%}
+            <details class="facet"{% if filter.active_values.size > 0 %} open{% endif %}>
+              <summary>
+                {{ filter.label | escape }}
+                {%- if filter.active_values.size > 0 -%} <span class="facet__count">({{ filter.active_values.size }})</span>{%- endif -%}
+                {% render 'icon', name: 'chevron-down' %}
+              </summary>
+              <fieldset>
+                <legend class="visually-hidden">{{ filter.label | escape }}</legend>
+                {%- for value in filter.values -%}
+                  <label class="facet__option{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                    <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %}>
+                    {%- if value.swatch.color -%}<span class="mini-swatch" style="background-color: {{ value.swatch.color }}" aria-hidden="true"></span>{%- endif -%}
+                    <span>{{ value.label | escape }} <span class="facet__n">({{ value.count }})</span></span>
+                  </label>
+                {%- endfor -%}
+              </fieldset>
+            </details>
+          {%- when 'price_range' -%}
+            <details class="facet"{% if filter.min_value.value != nil or filter.max_value.value != nil %} open{% endif %}>
+              <summary>{{ filter.label | escape }} {% render 'icon', name: 'chevron-down' %}</summary>
+              <fieldset class="facet__price">
+                <legend class="visually-hidden">{{ filter.label | escape }}</legend>
+                <label>{{ 'products.facets.from' | t }} <input type="number" inputmode="decimal" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value | money_without_currency | remove: ',' }}" placeholder="0" min="0"></label>
+                <label>{{ 'products.facets.to' | t }} <input type="number" inputmode="decimal" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value | money_without_currency | remove: ',' }}" placeholder="{{ filter.range_max | money_without_currency | remove: ',' }}" min="0"></label>
+              </fieldset>
+            </details>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <div class="facets__bar">
+    <label class="select">
+      <span class="visually-hidden">{{ 'products.facets.sort_by' | t }}</span>
+      <select name="sort_by">
+        {%- for option in results.sort_options -%}
+          <option value="{{ option.value | escape }}"{% if option.value == sort_by %} selected{% endif %}>{{ 'products.facets.sort_by' | t }}: {{ option.name | escape }}</option>
+        {%- endfor -%}
+      </select>
+    </label>
+    <button type="submit" class="button facets__apply">{{ 'products.facets.apply' | t }}</button>
+    {%- liquid
+      assign active_count = 0
+      for filter in results.filters
+        assign active_count = active_count | plus: filter.active_values.size
+        if filter.min_value.value != nil or filter.max_value.value != nil
+          assign active_count = active_count | plus: 1
+        endif
+      endfor
+    -%}
+    {%- if active_count > 0 -%}
+      <a class="facets__clear" href="{{ clear_url }}">{{ 'products.facets.clear_all' | t }}</a>
+    {%- endif -%}
+  </div>
+</form>

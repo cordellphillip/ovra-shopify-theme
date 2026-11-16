@@ -1,0 +1,23 @@
+{
+  "name": "ovra-shopify-theme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OVRA: a minimal Shopify Online Store 2.0 theme with an auto-rotating 360\u00b0 product hero.",
+  "author": "Cordell Phillip",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "lint": "node tools/lint-theme.mjs .",
+    "store-check": "node tools/theme-store-check.mjs .",
+    "check": "npm run lint && npm run liquid-check && npm test && npm run store-check",
+    "dev": "shopify theme dev",
+    "push": "shopify theme push --unpublished",
+    "package": "sh tools/package.sh",
+    "preview": "python3 tools/build_preview.py && python3 -m http.server 8080 -d docs/preview",
+    "liquid-check": "python3 tools/liquid-strict-check.py"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

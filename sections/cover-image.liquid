@@ -1,0 +1,78 @@
+{%- comment -%}
+  Cover image: a full-screen photo with a short caption (heading and text) on top of it.
+  The caption can be pinned to a spot in the photo, so it stays at the same place on every screen.
+  Placed first on a page, it can make the header see-through over the photo.
+{%- endcomment -%}
+{%- liquid
+  assign image = section.settings.image
+  assign mobile_image = section.settings.image_mobile | default: image
+  if image != blank
+    assign focal = image.presentation.focal_point | default: '50% 50%'
+  else
+    assign focal = '50% 50%'
+  endif
+  if mobile_image != blank
+    assign focal_m = mobile_image.presentation.focal_point | default: focal
+  else
+    assign focal_m = focal
+  endif
+-%}
+
+<section
+  class="image-hero cover-image image-hero--{{ section.settings.text_color }} image-hero--{{ section.settings.height }}"
+  {% if section.settings.overlay_header %}data-overlay-header{% endif %}
+  {% if image != blank %}data-img-w="{{ image.width }}" data-img-h="{{ image.height }}"{% endif %}
+  style="--ih-overlay: {{ section.settings.overlay | divided_by: 100.0 }}; --ih-button-y: {{ section.settings.text_position }}%; --ih-focal: {{ focal }}; --ih-focal-m: {{ focal_m }};"
+  {% if section.settings.heading != blank %}aria-labelledby="CoverTitle-{{ section.id }}"{% else %}aria-label="{{ image.alt | default: shop.name | escape }}"{% endif %}
+>
+  <div class="image-hero__media">
+    {%- if image != blank -%}
+      <picture>
+        {%- if section.settings.image_mobile != blank -%}
+          <source media="(max-width: 749px)" srcset="{{ mobile_image | image_url: width: 750 }} 750w, {{ mobile_image | image_url: width: 1100 }} 1100w, {{ mobile_image | image_url: width: 1500 }} 1500w" sizes="100vw">
+        {%- endif -%}
+        {{ image | image_url: width: 2400 | image_tag:
+          widths: '750, 1100, 1500, 1800, 2400, 3000',
+          sizes: '100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          class: 'image-hero__img'
+        }}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'image-hero__img placeholder-svg' }}
+    {%- endif -%}
+  </div>
+
+  {%- if section.settings.heading != blank or section.settings.text != blank -%}
+    <div class="cover-image__caption">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="cover-image__title" id="CoverTitle-{{ section.id }}">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <p class="cover-image__text">{{ section.settings.text }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Cover image",
+  "tag": "div",
+  "class": "section-cover-image",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Landscape, at least 2400px wide. Set a focal point to choose what stays in view on small screens." },
+    { "type": "image_picker", "id": "image_mobile", "label": "Mobile image", "info": "Optional. A portrait crop for phones." },
+    { "type": "select", "id": "height", "label": "Height", "options": [ { "value": "full", "label": "Full screen" }, { "value": "large", "label": "Large" } ], "default": "full" },
+    { "type": "select", "id": "text_color", "label": "Text color", "options": [ { "value": "light", "label": "Light" }, { "value": "dark", "label": "Dark" } ], "default": "light" },
+    { "type": "range", "id": "overlay", "min": 0, "max": 60, "step": 5, "unit": "%", "label": "Image overlay", "default": 10 },
+    { "type": "checkbox", "id": "overlay_header", "label": "Show header over the image", "info": "Works when this is the first section on the page.", "default": true },
+    { "type": "header", "content": "Caption" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Tell your story" },
+    { "type": "inline_richtext", "id": "text", "label": "Text", "default": "A line or two about what you make and why." },
+    { "type": "range", "id": "text_position", "min": 10, "max": 95, "step": 1, "unit": "%", "label": "Caption position", "info": "How far down the photo the caption sits. It stays on the same spot in the photo on every screen.", "default": 80 }
+  ],
+  "presets": [{ "name": "Cover image" }]
+}
+{% endschema %}

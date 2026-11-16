@@ -1,0 +1,152 @@
+{%- comment -%}
+  Image hero: a full-screen photo with the editorial hero's text layout on top of it
+  (vertical product name, specs, intro and link) and a see-through button.
+  Use it instead of the Hero turntable when you don't have 360° photos, or on any other page.
+  Placed first on a page, it can make the header see-through over the photo.
+{%- endcomment -%}
+{%- liquid
+  assign product = section.settings.product
+  assign variant = product.selected_or_first_available_variant
+  assign color_values = ''
+  for option in product.options_with_values
+    assign oname = option.name | downcase
+    if oname == 'color' or oname == 'colour'
+      assign color_values = option.values | join: ' · '
+    endif
+  endfor
+  assign release = product.metafields.custom.release_date.value
+  assign subtitle = product.metafields.custom.subtitle.value
+  assign link_url = section.settings.link | default: product.url | default: routes.all_products_collection_url
+  assign button_url = section.settings.button_link | default: link_url
+  assign image = section.settings.image
+  assign mobile_image = section.settings.image_mobile | default: image
+  if image != blank
+    assign focal = image.presentation.focal_point | default: '50% 50%'
+  else
+    assign focal = '50% 50%'
+  endif
+  if mobile_image != blank
+    assign focal_m = mobile_image.presentation.focal_point | default: focal
+  else
+    assign focal_m = focal
+  endif
+-%}
+
+<section
+  class="image-hero image-hero--{{ section.settings.text_color }} image-hero--{{ section.settings.height }}"
+  {% if section.settings.overlay_header %}data-overlay-header{% endif %}
+  {% if image != blank %}data-img-w="{{ image.width }}" data-img-h="{{ image.height }}"{% endif %}
+  style="--ih-overlay: {{ section.settings.overlay | divided_by: 100.0 }}; --ih-button-y: {{ section.settings.button_position }}%; --ih-focal: {{ focal }}; --ih-focal-m: {{ focal_m }};"
+  aria-label="{{ section.settings.button_label | default: product.title | default: shop.name | escape }}"
+>
+  <div class="image-hero__media">
+    {%- if image != blank -%}
+      <picture>
+        {%- if section.settings.image_mobile != blank -%}
+          <source media="(max-width: 749px)" srcset="{{ mobile_image | image_url: width: 750 }} 750w, {{ mobile_image | image_url: width: 1100 }} 1100w, {{ mobile_image | image_url: width: 1500 }} 1500w" sizes="100vw">
+        {%- endif -%}
+        {{ image | image_url: width: 2400 | image_tag:
+          widths: '750, 1100, 1500, 1800, 2400, 3000',
+          sizes: '100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          class: 'image-hero__img'
+        }}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-2' | placeholder_svg_tag: 'image-hero__img placeholder-svg' }}
+    {%- endif -%}
+  </div>
+
+  <div class="image-hero__layout">
+    {%- if section.settings.show_vertical -%}
+      {%- if section.settings.vertical_text != blank or product != blank -%}
+        <p class="image-hero__vertical" aria-hidden="true">
+          {%- if section.settings.vertical_text != blank -%}
+            {{ section.settings.vertical_text | escape }}
+          {%- else -%}
+            {{ product.title | escape }}{% if subtitle != blank %} — {{ subtitle | escape }}{% endif %}
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if section.settings.show_intro -%}
+      <div class="image-hero__intro">
+        <p>
+          {%- if section.settings.intro != blank -%}
+            {{ section.settings.intro | escape }}
+          {%- elsif product != blank -%}
+            {{ product.description | strip_html | truncatewords: 18 }}
+          {%- else -%}
+            {{ 'sections.editorial.placeholder_intro' | t }}
+          {%- endif -%}
+        </p>
+        {%- if section.settings.link_label != blank -%}
+          <a class="image-hero__link" href="{{ link_url }}">{{ section.settings.link_label | escape }}<span aria-hidden="true"> ↘</span></a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_specs -%}
+      <div class="image-hero__specs">
+        <dl>
+          {%- if product != blank -%}
+            <div><dt>{{ product.title | escape }}</dt>{% if subtitle != blank %}<dd>{{ subtitle | escape }}</dd>{% endif %}</div>
+            {%- if variant.sku != blank -%}<div><dt>{{ 'products.product.style' | t }}</dt><dd>{{ variant.sku | escape }}</dd></div>{%- endif -%}
+            {%- if color_values != '' -%}<div><dt>{{ 'products.product.color' | t }}</dt><dd>{{ color_values | escape }}</dd></div>{%- endif -%}
+            <div><dt>{{ 'products.product.retail_price' | t }}</dt><dd>{{ product.price | money }}</dd></div>
+            {%- if release != blank -%}<div><dt>{{ 'products.product.release_date' | t }}</dt><dd>{{ release | date: format: 'date' }}</dd></div>{%- endif -%}
+          {%- else -%}
+            <div><dt>{{ 'sections.hero.placeholder_title' | t }}</dt><dd>{{ 'sections.hero.placeholder_subtitle' | t }}</dd></div>
+          {%- endif -%}
+        </dl>
+        {%- if section.settings.explore_label != blank -%}
+          <a class="image-hero__link" href="{{ product.url | default: link_url }}">{{ section.settings.explore_label | escape }}<span aria-hidden="true"> ↘</span></a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.button_label != blank -%}
+      <a class="image-hero__button" href="{{ button_url }}">{{ section.settings.button_label | escape }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image hero",
+  "tag": "div",
+  "class": "section-image-hero",
+  "settings": [
+    { "type": "paragraph", "content": "A full-screen photo with the same text layout as the Hero turntable. No 360° photos? Hide the Hero turntable and show this section instead." },
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Landscape, at least 2400 px wide. Set a focal point to keep the subject in frame on every screen." },
+    { "type": "image_picker", "id": "image_mobile", "label": "Mobile image", "info": "Optional. A portrait crop for phones." },
+    { "type": "select", "id": "height", "label": "Height", "options": [
+      { "value": "full", "label": "Full screen" },
+      { "value": "large", "label": "Large" }
+    ], "default": "full" },
+    { "type": "select", "id": "text_color", "label": "Text color", "options": [
+      { "value": "light", "label": "Light, for dark photos" },
+      { "value": "dark", "label": "Dark, for light photos" }
+    ], "default": "light" },
+    { "type": "range", "id": "overlay", "min": 0, "max": 60, "step": 5, "unit": "%", "label": "Image overlay", "info": "Darkens (or lightens, with dark text) the photo so text stays readable.", "default": 15 },
+    { "type": "checkbox", "id": "overlay_header", "label": "Show the header on top of the photo", "info": "Works when this is the first section on the page. The header won't stick while this is on.", "default": true },
+    { "type": "header", "content": "Product text" },
+    { "type": "product", "id": "product", "label": "Product", "info": "Fills the side text, specs and intro." },
+    { "type": "checkbox", "id": "show_vertical", "label": "Show side text", "default": true },
+    { "type": "text", "id": "vertical_text", "label": "Side text", "info": "Leave blank to use the product name." },
+    { "type": "checkbox", "id": "show_specs", "label": "Show specs", "default": true },
+    { "type": "text", "id": "explore_label", "label": "Specs link label", "default": "Explore" },
+    { "type": "checkbox", "id": "show_intro", "label": "Show intro", "default": true },
+    { "type": "text", "id": "intro", "label": "Intro text", "info": "20 words max. Leave blank to use the start of the product description." },
+    { "type": "text", "id": "link_label", "label": "Intro link label", "default": "Shop the drop" },
+    { "type": "url", "id": "link", "label": "Intro link", "info": "Defaults to the product page." },
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop now" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Defaults to the intro link." },
+    { "type": "range", "id": "button_position", "min": 20, "max": 95, "step": 1, "unit": "%", "label": "Button position", "info": "How far down the photo the button sits. It stays on the same spot in the photo on every screen size.", "default": 78 }
+  ],
+  "presets": [{ "name": "Image hero" }]
+}
+{% endschema %}

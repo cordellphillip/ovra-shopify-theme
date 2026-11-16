@@ -1,0 +1,100 @@
+{%- comment -%}
+  Minimal product card. Accepts: product (may be blank for placeholders), loading
+{%- endcomment -%}
+{%- liquid
+  assign loading = loading | default: 'lazy'
+  assign second = product.media[1]
+  assign focal = ''
+  if product.featured_media.preview_image.presentation.focal_point
+    assign focal = 'object-position: ' | append: product.featured_media.preview_image.presentation.focal_point | append: ';'
+  endif
+-%}
+<article class="card-product">
+  <a class="card-product__media" href="{{ product.url | default: '#' }}" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_media != blank -%}
+      {{
+        product.featured_media.preview_image
+        | image_url: width: 800
+        | image_tag: widths: '320, 480, 640, 800', sizes: '(min-width: 990px) 25vw, 50vw', alt: '', loading: loading, class: 'card-product__img', style: focal
+      }}
+      {%- if settings.card_show_secondary_image and second != blank and second.media_type == 'image' -%}
+        {%- liquid
+          # A portrait photo (for example a model shot) fills the card instead of being letterboxed
+          assign hover_class = 'card-product__img card-product__img--hover'
+          if second.preview_image.aspect_ratio < 0.9
+            assign hover_class = hover_class | append: ' card-product__img--photo'
+          endif
+        -%}
+        {{
+          second.preview_image
+          | image_url: width: 800
+          | image_tag: widths: '320, 480, 640, 800', sizes: '(min-width: 990px) 25vw, 50vw', alt: '', loading: 'lazy', class: hover_class
+        }}
+      {%- elsif settings.card_show_secondary_image and second != blank and second.media_type == 'video' -%}
+        {%- liquid
+          assign clip = second.sources | where: 'format', 'mp4' | sort: 'height' | first
+        -%}
+        {%- if clip -%}
+          <video class="card-product__img card-product__img--hover card-product__video" muted loop playsinline preload="none" poster="{{ second.preview_image | image_url: width: 800 }}" data-card-video>
+            <source src="{{ clip.url }}" type="{{ clip.mime_type }}">
+          </video>
+        {%- endif -%}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'card-product__img placeholder' }}
+    {%- endif -%}
+    {%- if product.available == false and product != blank -%}
+      <span class="badge">{{ 'products.product.sold_out' | t }}</span>
+    {%- elsif product.compare_at_price > product.price -%}
+      <span class="badge badge--accent">{{ 'products.product.on_sale' | t }}</span>
+    {%- endif -%}
+  </a>
+  <div class="card-product__info">
+    {%- if settings.card_show_vendor and product.vendor != blank -%}
+      <p class="card-product__vendor">{{ product.vendor | escape }}</p>
+    {%- endif -%}
+    <h3 class="card-product__title">
+      <a href="{{ product.url | default: '#' }}">{% if product != blank %}{{ product.title | escape }}{% else %}{{ 'sections.hero.placeholder_title' | t }}{% endif %}</a>
+    </h3>
+    {%- if product != blank -%}
+      {% render 'price', product: product %}
+      {%- if settings.card_show_swatches -%}
+        {%- for option in product.options_with_values -%}
+          {%- assign oname = option.name | downcase -%}
+          {%- if oname == 'color' or oname == 'colour' -%}
+            <ul class="card-product__swatches" aria-label="{{ 'products.product.colors_available' | t: count: option.values.size }}">
+              {%- for value in option.values limit: 5 -%}
+                {%- liquid
+                  # Each color dot switches the card to that color: photo, price and link
+                  assign v = value.variant
+                  assign img = v.featured_image | default: v.featured_media.preview_image
+                  assign swatch_style = ''
+                  if value.swatch.color
+                    assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
+                  elsif value.swatch.image
+                    assign swatch_url = value.swatch.image | image_url: width: 40
+                    assign swatch_style = 'background-image: url(' | append: swatch_url | append: '); background-size: cover;'
+                  endif
+                -%}
+                <li>
+                  <button
+                    type="button"
+                    class="mini-swatch mini-swatch--pick"
+                    title="{{ value | escape }}"
+                    aria-label="{{ value | escape }}"
+                    aria-pressed="{% if value.selected %}true{% else %}false{% endif %}"
+                    data-card-swatch
+                    {% if v %}data-url="{{ v.url }}" data-price="{{ v.price | money | escape }}"{% if v.compare_at_price > v.price %} data-compare="{{ v.compare_at_price | money | escape }}"{% endif %}{% endif %}
+                    {% if img %}data-image="{{ img | image_url: width: 800 }}" data-srcset="{{ img | image_url: width: 320 }} 320w, {{ img | image_url: width: 480 }} 480w, {{ img | image_url: width: 640 }} 640w, {{ img | image_url: width: 800 }} 800w"{% endif %}
+                    {% if swatch_style != blank %}style="{{ swatch_style }}"{% endif %}
+                  ></button>
+                </li>
+              {%- endfor -%}
+              {%- if option.values.size > 5 -%}<li class="mini-swatch__more">+{{ option.values.size | minus: 5 }}</li>{%- endif -%}
+            </ul>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</article>

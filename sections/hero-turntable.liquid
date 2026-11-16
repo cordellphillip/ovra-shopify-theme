@@ -1,0 +1,235 @@
+{%- liquid
+  assign media_still = false
+  if section.settings.media_style == 'still'
+    assign media_still = true
+  endif
+-%}
+{%- liquid
+  assign slides = section.blocks | where: 'type', 'product'
+  assign slide_count = slides.size
+  assign source = blank
+  if section.settings.source == 'collection'
+    assign source = section.settings.collection | default: collection
+    assign slide_count = 0
+    if source != blank
+      assign slide_count = source.products.size | at_most: section.settings.limit
+    endif
+  endif
+-%}
+
+<section
+  class="hero section-{{ section.id }}{% if section.settings.compact %} hero--compact{% endif %}"
+  aria-roledescription="{{ 'sections.hero.carousel' | t }}"
+  aria-label="{{ section.settings.label | default: shop.name | escape }}"
+  {{ section.shopify_attributes }}
+>
+  <ovra-hero class="hero__inner" data-autoplay="{{ section.settings.autoplay_slides }}" data-interval="{{ section.settings.slide_interval | times: 1000 }}">
+    <div class="hero__slides">
+      {%- for i in (1..slide_count) -%}
+        {%- liquid
+          assign n = i | minus: 1
+          if source != blank
+            assign p = source.products[n]
+            assign block = nil
+          else
+            assign block = slides[n]
+            assign p = block.settings.product
+          endif
+        -%}
+        <div
+          class="hero__slide"
+          id="Slide-{{ section.id }}-{{ forloop.index }}"
+          data-slide="{{ forloop.index0 }}"
+          role="group"
+          aria-roledescription="{{ 'sections.hero.slide' | t }}"
+          aria-label="{{ 'sections.hero.slide_of' | t: index: forloop.index, count: slide_count }}"
+          {% unless forloop.first %}hidden{% endunless %}
+          {% if block %}{{ block.shopify_attributes }}{% endif %}
+        >
+          {%- liquid
+            assign loading = 'lazy'
+            if forloop.first
+              assign loading = 'eager'
+            endif
+            assign form_id = 'HeroForm-' | append: section.id | append: '-' | append: forloop.index
+            assign heading_tag = 'h2'
+            if forloop.first and section.settings.first_is_h1
+              assign heading_tag = 'h1'
+            endif
+          -%}
+          {% render 'product-showcase',
+            product: p,
+            form_id: form_id,
+            heading_tag: heading_tag,
+            show_specs: section.settings.show_specs,
+            show_details: section.settings.show_details,
+            show_link: true,
+            wordmark: section.settings.wordmark,
+            show_ring: section.settings.show_ring,
+            show_disc: section.settings.show_disc,
+            speed: section.settings.rotation_speed,
+    still: media_still,
+            loading: loading
+          %}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if slide_count > 1 and section.settings.show_rail -%}
+      <nav class="hero__rail{% if slide_count > 4 %} hero__rail--scroll{% endif %}" aria-label="{{ 'sections.hero.rail_label' | t }}">
+        <button type="button" class="hero__chev" data-hero-prev aria-label="{{ 'sections.hero.previous' | t }}">{% render 'icon', name: 'chevron-up' %}</button>
+        <ol class="hero__thumbs">
+          {%- for i in (1..slide_count) -%}
+            {%- liquid
+              assign n = i | minus: 1
+              if source != blank
+                assign p = source.products[n]
+              else
+                assign p = slides[n].settings.product
+              endif
+            -%}
+            <li>
+              <button
+                type="button"
+                class="hero__thumb"
+                data-hero-goto="{{ forloop.index0 }}"
+                aria-controls="Slide-{{ section.id }}-{{ forloop.index }}"
+                {% if forloop.first %}aria-current="true"{% endif %}
+              >
+                <span class="hero__blob" aria-hidden="true"></span>
+                {%- if p != blank and p.featured_media != blank -%}
+                  {{ p.featured_media.preview_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 80, height: 80 }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag }}
+                {%- endif -%}
+                <span class="visually-hidden">{% if p != blank %}{{ p.title | escape }}{% else %}{{ 'sections.hero.placeholder_title' | t }}{% endif %}</span>
+              </button>
+            </li>
+          {%- endfor -%}
+        </ol>
+        <button type="button" class="hero__chev" data-hero-next aria-label="{{ 'sections.hero.next' | t }}">{% render 'icon', name: 'chevron-down' %}</button>
+      </nav>
+
+      <div class="hero__pager" aria-hidden="true">
+        <span class="hero__track"><span class="hero__fill" data-hero-fill style="--progress: {{ 1.0 | divided_by: slide_count }}"></span></span>
+        <div class="pager-count"><ol>
+          {%- for i in (1..slide_count) -%}
+            <li{% if forloop.first %} class="is-active"{% endif %}>{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</li>
+          {%- endfor -%}
+        </ol><span class="pager-count__total">/{% if slide_count < 10 %}0{% endif %}{{ slide_count }}</span></div>
+      </div>
+    {%- elsif slide_count == 1 and section.settings.show_rail and media_still -%}
+      {%- comment -%} One product in the collection: the rail steps through its photos instead {%- endcomment -%}
+      {%- liquid
+        if source != blank
+          assign only = source.products.first
+        else
+          assign only = slides.first.settings.product
+        endif
+        assign photo_count = 0
+        for media in only.media
+          if media.media_type == 'image'
+            unless media.alt contains '#spin'
+              assign photo_count = photo_count | plus: 1
+            endunless
+          endif
+        endfor
+        assign rail_widths = '480,720,960,1200,1400' | split: ','
+      -%}
+      {%- if photo_count > 1 -%}
+        <nav class="hero__rail{% if photo_count > 4 %} hero__rail--scroll{% endif %}" aria-label="{{ 'products.product.gallery' | t }}" data-media-rail>
+          <button type="button" class="hero__chev" data-media-prev aria-label="{{ 'sections.hero.previous' | t }}">{% render 'icon', name: 'chevron-up' %}</button>
+          <ol class="hero__thumbs">
+            {%- for media in only.media -%}
+              {%- if media.media_type != 'image' or media.alt contains '#spin' -%}{%- continue -%}{%- endif -%}
+              <li>
+                <button
+                  type="button"
+                  class="hero__thumb"
+                  data-media-src="{{ media.preview_image | image_url: width: 1400 }}"{% if media.alt contains '#photo' %} data-media-photo{% endif %}
+                  data-media-srcset="{% for w in rail_widths %}{% assign wn = w | plus: 0 %}{{ media.preview_image | image_url: width: wn }} {{ wn }}w{% unless forloop.last %}, {% endunless %}{% endfor %}"
+                  {% if media.id == only.featured_media.id %}aria-current="true"{% endif %}
+                >
+                  <span class="hero__blob" aria-hidden="true"></span>
+                  {{ media.preview_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', width: 80, height: 80 }}
+                  <span class="visually-hidden">{{ media.alt | remove: '#photo' | strip | default: only.title | escape }}</span>
+                </button>
+              </li>
+            {%- endfor -%}
+          </ol>
+          <button type="button" class="hero__chev" data-media-next aria-label="{{ 'sections.hero.next' | t }}">{% render 'icon', name: 'chevron-down' %}</button>
+        </nav>
+      {%- endif -%}
+    {%- endif -%}
+
+    <div class="visually-hidden" aria-live="polite" data-hero-status></div>
+  </ovra-hero>
+
+  {%- if slide_count == 0 -%}
+    <div class="hero__empty">
+      {% render 'product-showcase',
+        product: blank,
+        form_id: 'HeroForm-empty',
+        show_specs: true,
+        wordmark: section.settings.wordmark,
+        show_ring: section.settings.show_ring,
+        show_disc: section.settings.show_disc,
+        speed: section.settings.rotation_speed,
+    still: media_still,
+        loading: 'eager'
+      %}
+    </div>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "Turntable hero",
+  "tag": "div",
+  "class": "section-hero",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "header", "content": "Products" },
+    { "type": "select", "id": "source", "label": "Products to show", "options": [ { "value": "blocks", "label": "Product slides" }, { "value": "collection", "label": "A collection" } ], "default": "blocks" },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "On a collection page, leave blank to use that page's collection." },
+    { "type": "range", "id": "limit", "min": 2, "max": 24, "step": 1, "label": "Maximum products from the collection", "default": 12 },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "label", "label": "Accessible label", "info": "Read by screen readers to describe the slideshow.", "default": "Featured products" },
+    { "type": "text", "id": "wordmark", "label": "Background wordmark", "info": "Keep it short, 3 to 5 letters. Leave blank to hide." },
+    { "type": "checkbox", "id": "first_is_h1", "label": "Use the first product name as the page heading", "default": true },
+    { "type": "checkbox", "id": "show_specs", "label": "Show product specs", "default": true },
+    { "type": "checkbox", "id": "show_details", "label": "Show short description", "default": true },
+    { "type": "header", "content": "Turntable" },
+    { "type": "select", "id": "media_style", "label": "Product media", "options": [ { "value": "still", "label": "Still image" }, { "value": "spin", "label": "360° spin when available" } ], "default": "still" },
+    { "type": "range", "id": "rotation_speed", "min": 10, "max": 90, "step": 5, "unit": "°/s", "label": "Rotation speed", "default": 30 },
+    { "type": "paragraph", "content": "Add a 3D model to a product, or upload 6+ photos with \"#spin\" in their alt text, for a full 360° spin. Products with a single photo get a gentle 3D sway." },
+    { "type": "header", "content": "Decoration" },
+    { "type": "checkbox", "id": "show_ring", "label": "Show orbit ring", "default": true },
+    { "type": "checkbox", "id": "show_disc", "label": "Show background disc", "default": true },
+    { "type": "header", "content": "Slides" },
+    { "type": "checkbox", "id": "show_rail", "label": "Show product rail", "default": true },
+    { "type": "checkbox", "id": "autoplay_slides", "label": "Auto-advance slides", "info": "Pauses on hover, focus and for visitors who prefer reduced motion.", "default": false },
+    { "type": "range", "id": "slide_interval", "min": 4, "max": 12, "step": 1, "unit": "s", "label": "Time per slide", "default": 7 },
+    { "type": "checkbox", "id": "compact", "label": "Compact height", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product slide",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Turntable hero",
+      "blocks": [
+        { "type": "product" },
+        { "type": "product" },
+        { "type": "product" }
+      ]
+    }
+  ]
+}
+{% endschema %}

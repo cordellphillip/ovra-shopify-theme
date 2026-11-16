@@ -1,0 +1,107 @@
+{
+  "sections": {
+    "browser": {
+      "type": "collection-browser",
+      "settings": {
+        "label": "The catalogue",
+        "limit": 6,
+        "button_label": "Shop now",
+        "badge_text": "New",
+        "badge_rule": "tag",
+        "badge_tag": "new"
+      }
+    },
+    "rail": {
+      "type": "clothing-rail",
+      "settings": {
+        "eyebrow": "Clothing",
+        "heading": "Pull something off the <em>rail</em>.",
+        "limit": 16,
+        "show_tags": true,
+        "hint": "Run along the rail. Pick a hanger, click to view the item.",
+        "button_label": "Shop all clothing",
+        "picked_label": "Shop item"
+      }
+    },
+    "shoes_intro": {
+      "type": "rich-text",
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Shoes"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Every pair, <em>up close</em>.",
+            "size": "md"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading"
+      ],
+      "settings": {
+        "alignment": "center"
+      }
+    },
+    "shoes": {
+      "type": "hero-turntable",
+      "blocks": {
+        "shoe_1": {
+          "type": "product",
+          "settings": {}
+        },
+        "shoe_2": {
+          "type": "product",
+          "settings": {}
+        },
+        "shoe_3": {
+          "type": "product",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "shoe_1",
+        "shoe_2",
+        "shoe_3"
+      ],
+      "settings": {
+        "label": "Shoes",
+        "wordmark": "OVRA",
+        "first_is_h1": false,
+        "media_style": "still",
+        "compact": true,
+        "show_ring": false
+      }
+    },
+    "shoes_cta": {
+      "type": "rich-text",
+      "blocks": {
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop all shoes",
+            "solid": true
+          }
+        }
+      },
+      "block_order": [
+        "button"
+      ],
+      "settings": {
+        "alignment": "center"
+      }
+    }
+  },
+  "order": [
+    "browser",
+    "rail",
+    "shoes_intro",
+    "shoes",
+    "shoes_cta"
+  ]
+}

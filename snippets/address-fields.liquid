@@ -1,0 +1,15 @@
+{%- comment -%} Shared address form fields. Accepts: form, id {%- endcomment -%}
+<div class="address-fields">
+  <label class="field">{{ 'customer.fields.first_name' | t }}<input type="text" name="address[first_name]" value="{{ form.first_name }}" autocomplete="given-name"></label>
+  <label class="field">{{ 'customer.fields.last_name' | t }}<input type="text" name="address[last_name]" value="{{ form.last_name }}" autocomplete="family-name"></label>
+  <label class="field">{{ 'customer.fields.address1' | t }}<input type="text" name="address[address1]" value="{{ form.address1 }}" autocomplete="address-line1"></label>
+  <label class="field">{{ 'customer.fields.address2' | t }}<input type="text" name="address[address2]" value="{{ form.address2 }}" autocomplete="address-line2"></label>
+  <label class="field">{{ 'customer.fields.city' | t }}<input type="text" name="address[city]" value="{{ form.city }}" autocomplete="address-level2"></label>
+  <label class="field">{{ 'customer.fields.country' | t }}
+    <select name="address[country]" autocomplete="country">{{ all_country_option_tags }}</select>
+  </label>
+  <label class="field">{{ 'customer.fields.province' | t }}<input type="text" name="address[province]" value="{{ form.province }}" autocomplete="address-level1"></label>
+  <label class="field">{{ 'customer.fields.zip' | t }}<input type="text" name="address[zip]" value="{{ form.zip }}" autocomplete="postal-code"></label>
+  <label class="field">{{ 'customer.fields.phone' | t }}<input type="tel" name="address[phone]" value="{{ form.phone }}" autocomplete="tel"></label>
+  <label class="field field--check">{{ form.set_as_default_checkbox }} {{ 'customer.addresses.set_default' | t }}</label>
+</div>

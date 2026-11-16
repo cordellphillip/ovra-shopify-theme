@@ -1,0 +1,11 @@
+<div class="block-section narrow account-form">
+  <h1 class="page-title">{{ 'customer.register.title' | t }}</h1>
+  {%- form 'create_customer', novalidate: 'novalidate' -%}
+    {%- if form.errors -%}<div class="form-error" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+    <label class="field">{{ 'customer.fields.first_name' | t }}<input type="text" name="customer[first_name]" autocomplete="given-name"></label>
+    <label class="field">{{ 'customer.fields.last_name' | t }}<input type="text" name="customer[last_name]" autocomplete="family-name"></label>
+    <label class="field">{{ 'customer.fields.email' | t }}<input type="email" name="customer[email]" autocomplete="email" required></label>
+    <label class="field">{{ 'customer.fields.password' | t }}<input type="password" name="customer[password]" autocomplete="new-password" required></label>
+    <button class="button button--solid">{{ 'customer.register.submit' | t }}</button>
+  {%- endform -%}
+</div>

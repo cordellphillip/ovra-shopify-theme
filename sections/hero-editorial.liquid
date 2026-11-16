@@ -1,0 +1,101 @@
+{%- comment -%}
+  Editorial hero: oversized words framing a centered image card with the
+  auto-rotating product. Small text blocks pull from the chosen product.
+{%- endcomment -%}
+{%- liquid
+  assign product = section.settings.product
+  assign variant = product.selected_or_first_available_variant
+  assign color_values = ''
+  for option in product.options_with_values
+    assign oname = option.name | downcase
+    if oname == 'color' or oname == 'colour'
+      assign color_values = option.values | join: ' · '
+    endif
+  endfor
+  assign release = product.metafields.custom.release_date.value
+  assign subtitle = product.metafields.custom.subtitle.value
+  assign link_url = section.settings.link | default: product.url | default: routes.all_products_collection_url
+-%}
+
+<section class="editorial section-{{ section.id }}" aria-labelledby="Editorial-{{ section.id }}">
+  <h2 class="editorial__word editorial__word--top" id="Editorial-{{ section.id }}">
+    {{- section.settings.word_top | default: shop.name | escape -}}
+  </h2>
+
+  {%- if section.settings.vertical_text != blank or product != blank -%}
+    <p class="editorial__vertical" aria-hidden="true">
+      {%- if section.settings.vertical_text != blank -%}
+        {{ section.settings.vertical_text | escape }}
+      {%- else -%}
+        {{ product.title | escape }}{% if subtitle != blank %} — {{ subtitle | escape }}{% endif %}
+      {%- endif -%}
+    </p>
+  {%- endif -%}
+
+  <div class="editorial__intro">
+    <p>
+      {%- if section.settings.intro != blank -%}
+        {{ section.settings.intro | escape }}
+      {%- elsif product != blank -%}
+        {{ product.description | strip_html | truncatewords: 18 }}
+      {%- else -%}
+        {{ 'sections.editorial.placeholder_intro' | t }}
+      {%- endif -%}
+    </p>
+    <a class="editorial__link" href="{{ link_url }}">{{ section.settings.link_label | escape }}<span aria-hidden="true"> ↘</span></a>
+  </div>
+
+  <div class="editorial__card">
+    {%- if section.settings.show_disc -%}<span class="editorial__disc" aria-hidden="true"></span>{%- endif -%}
+    {%- if section.settings.show_ring -%}
+      <svg class="editorial__ring" viewBox="1.03 5.8 21.94 12.4" aria-hidden="true" focusable="false"><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-14 12 12)" stroke-dasharray="45.98 9"/></svg>
+    {%- endif -%}
+    <div class="editorial__stage">
+      {% render 'turntable', product: product, speed: section.settings.rotation_speed, loading: 'eager', sizes: '(min-width: 990px) 46vw, 90vw' %}
+    </div>
+  </div>
+
+  <div class="editorial__specs">
+    <dl>
+      {%- if product != blank -%}
+        <div><dt>{{ product.title | escape }}</dt>{% if subtitle != blank %}<dd>{{ subtitle | escape }}</dd>{% endif %}</div>
+        {%- if variant.sku != blank -%}<div><dt>{{ 'products.product.style' | t }}</dt><dd>{{ variant.sku | escape }}</dd></div>{%- endif -%}
+        {%- if color_values != '' -%}<div><dt>{{ 'products.product.color' | t }}</dt><dd>{{ color_values | escape }}</dd></div>{%- endif -%}
+        <div><dt>{{ 'products.product.retail_price' | t }}</dt><dd>{{ product.price | money }}</dd></div>
+        {%- if release != blank -%}<div><dt>{{ 'products.product.release_date' | t }}</dt><dd>{{ release | date: format: 'date' }}</dd></div>{%- endif -%}
+      {%- else -%}
+        <div><dt>{{ 'sections.hero.placeholder_title' | t }}</dt><dd>{{ 'sections.hero.placeholder_subtitle' | t }}</dd></div>
+      {%- endif -%}
+    </dl>
+    <a class="editorial__link" href="{{ section.settings.explore_link | default: product.url | default: link_url }}">{{ section.settings.explore_label | escape }}<span aria-hidden="true"> ↘</span></a>
+  </div>
+
+  <div class="editorial__mobile-cta">{% if product != blank %}<p class="editorial__mobile-meta"><span>{{ product.title | escape }}</span> / {{ product.price | money }}</p>{% endif %}<a class="editorial__pill" href="{{ link_url }}">{{ section.settings.link_label | default: 'Shop now' | escape }}</a></div>
+  <a class="editorial__word editorial__word--bottom" href="{{ section.settings.word_link | default: link_url }}">
+    {{- section.settings.word_bottom | escape -}}
+  </a>
+</section>
+
+{% schema %}
+{
+  "name": "Editorial hero",
+  "tag": "div",
+  "class": "section-editorial",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Product", "info": "Spins in the center circle. Its title, SKU, colors, price and release date fill the small text. [Set up the 360° spin](https://docs.google.com/document/d/1YMesT5TczbDc8ZB-E1cm3wOqjtTL6SGQ8F5Dfxc0New/edit?usp=sharing)" },
+    { "type": "text", "id": "word_top", "label": "Top word", "info": "Keep it short, 4 to 6 letters. Leave blank to use your store name." },
+    { "type": "text", "id": "word_bottom", "label": "Bottom word", "info": "Keep it short.", "default": "Shop" },
+    { "type": "url", "id": "word_link", "label": "Bottom word link", "info": "Defaults to the destination below." },
+    { "type": "text", "id": "vertical_text", "label": "Vertical side text", "info": "Leave blank to use the product name." },
+    { "type": "text", "id": "intro", "label": "Intro text", "info": "20 words max. Leave blank to use the start of the product description." },
+    { "type": "text", "id": "link_label", "label": "Intro link label", "default": "Shop now" },
+    { "type": "url", "id": "link", "label": "Destination", "info": "Defaults to the product page." },
+    { "type": "text", "id": "explore_label", "label": "Specs link label", "default": "Explore" },
+    { "type": "url", "id": "explore_link", "label": "Specs link", "info": "Defaults to the product page." },
+    { "type": "range", "id": "rotation_speed", "min": 10, "max": 90, "step": 5, "unit": "°/s", "label": "Rotation speed", "default": 30 },
+    { "type": "checkbox", "id": "show_disc", "label": "Show background circle", "default": true },
+    { "type": "checkbox", "id": "show_ring", "label": "Show orbit ring", "default": true }
+  ],
+  "presets": [{ "name": "Editorial hero" }]
+}
+{% endschema %}

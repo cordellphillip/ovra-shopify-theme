@@ -1,0 +1,93 @@
+<div class="block-section rich-text rich-text--{{ section.settings.alignment }}">
+  {%- for block in section.blocks -%}
+    {%- case block.type -%}
+      {%- when 'polaroid' -%}
+        {%- if block.settings.image != blank or request.design_mode -%}
+          <figure class="rich-text__polaroid rich-text__polaroid--{{ block.settings.side }} rich-text__polaroid--{{ block.settings.size }}{% unless block.settings.show_mobile %} rich-text__polaroid--desktop-only{% endunless %}" style="--tilt: {{ block.settings.tilt }}deg; --lift: {{ block.settings.offset }}px;" {{ block.shopify_attributes }}>
+            {%- if block.settings.link != blank -%}<a class="rich-text__polaroid-link" href="{{ block.settings.link }}"{% if block.settings.link_label != blank %} aria-label="{{ block.settings.link_label | escape }}"{% endif %}>{%- endif -%}
+            {%- if block.settings.image != blank -%}
+              {%- assign polaroid_alt = block.settings.image.alt | default: '' -%}
+              {{ block.settings.image | image_url: width: 900 | image_tag: widths: '300, 450, 600, 900', sizes: '(min-width: 1366px) 280px, 230px', loading: 'lazy', alt: polaroid_alt }}
+            {%- else -%}
+              {{ 'image' | placeholder_svg_tag: 'placeholder' }}
+            {%- endif -%}
+            {%- if block.settings.link != blank -%}</a>{%- endif -%}
+          </figure>
+        {%- endif -%}
+      {%- when 'eyebrow' -%}
+        <p class="eyebrow" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+      {%- when 'heading' -%}
+        <h2 class="rich-text__heading h-{{ block.settings.size }}" {{ block.shopify_attributes }}>{{ block.settings.heading }}</h2>
+      {%- when 'text' -%}
+        <div class="rte rich-text__text" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+      {%- when 'button' -%}
+        {%- liquid
+          # Buttons next to each other share one row
+          assign prev_i = forloop.index0 | minus: 1
+          assign next_i = forloop.index0 | plus: 1
+          assign prev_type = ''
+          if forloop.first == false
+            assign prev_type = section.blocks[prev_i].type
+          endif
+          assign next_type = section.blocks[next_i].type
+        -%}
+        {%- if prev_type != 'button' -%}<div class="rich-text__buttons">{%- endif -%}
+        {%- if block.settings.label != blank -%}
+          <a class="button{% if block.settings.solid %} button--solid{% endif %}" href="{{ block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+        {%- endif -%}
+        {%- if next_type != 'button' -%}</div>{%- endif -%}
+      {%- when 'arrow' -%}
+        <div class="rich-text__arrow" {{ block.shopify_attributes }}>
+        <scroll-arrow class="scroll-arrow">
+          <a class="scroll-arrow__link" href="{{ block.settings.link | default: routes.all_products_collection_url }}"{% if block.settings.link == blank %} data-scroll-next{% endif %}><span class="visually-hidden">{{ block.settings.label | escape }}</span>
+            <svg class="scroll-arrow__svg" viewBox="0 0 120 200" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path class="scroll-arrow__path" data-arrow-path d="M16 10 C 46 8, 70 34, 60 64 C 54 84, 24 92, 24 76 C 24 60, 58 62, 66 90 C 73 116, 66 150, 46 182"/>
+              <path class="scroll-arrow__head" data-arrow-head d="M-15 -11 L0 0 L-15 11" transform="translate(46 182) rotate(122)"/>
+            </svg>
+          </a>
+        </scroll-arrow>
+        </div>
+    {%- endcase -%}
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "Rich text",
+  "tag": "section",
+  "class": "section-rich-text",
+  "settings": [
+    { "type": "select", "id": "alignment", "label": "Alignment", "options": [ { "value": "left", "label": "Left" }, { "value": "center", "label": "Center" } ], "default": "center" }
+  ],
+  "blocks": [
+    { "type": "eyebrow", "name": "Subheading", "limit": 1, "settings": [ { "type": "text", "id": "text", "label": "Text", "default": "Introduce your brand" } ] },
+    { "type": "heading", "name": "Heading", "limit": 2, "settings": [
+      { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Tell your <em>story</em>", "info": "Wrap a word in italics to give it a highlight." },
+      { "type": "select", "id": "size", "label": "Size", "options": [ { "value": "md", "label": "Medium" }, { "value": "lg", "label": "Large" } ], "default": "lg" }
+    ] },
+    { "type": "text", "name": "Text", "limit": 2, "settings": [ { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Share what makes your products different, such as how they are made or where they come from.</p>" } ] },
+    { "type": "button", "name": "Button", "limit": 2, "settings": [
+      { "type": "text", "id": "label", "label": "Button label", "default": "Shop now" },
+      { "type": "url", "id": "link", "label": "Link" },
+      { "type": "checkbox", "id": "solid", "label": "Use solid style", "default": true }
+    ] },
+    { "type": "polaroid", "name": "Polaroid", "limit": 2, "settings": [
+      { "type": "paragraph", "content": "A tilted photo pinned beside the text on wide screens and above it on small screens. Upload an image that already has its white polaroid frame. Add a second one on the other side for a collage." },
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "select", "id": "side", "label": "Side", "options": [ { "value": "left", "label": "Left" }, { "value": "right", "label": "Right" } ], "default": "left" },
+      { "type": "select", "id": "size", "label": "Size", "options": [ { "value": "large", "label": "Large" }, { "value": "small", "label": "Small" } ], "default": "large" },
+      { "type": "range", "id": "tilt", "min": -15, "max": 15, "step": 1, "unit": "°", "label": "Tilt", "default": -8 },
+      { "type": "range", "id": "offset", "min": -160, "max": 160, "step": 4, "unit": "px", "label": "Move up or down", "info": "Wide screens only. Negative moves it up.", "default": -36 },
+      { "type": "checkbox", "id": "show_mobile", "label": "Show on phones and tablets", "default": true },
+      { "type": "url", "id": "link", "label": "Link", "info": "Where the photo goes when clicked, such as the product it shows." },
+      { "type": "text", "id": "link_label", "label": "Link label", "info": "Read by screen readers. Name what the photo links to." }
+    ] },
+    { "type": "arrow", "name": "Scroll arrow", "limit": 1, "settings": [
+      { "type": "paragraph", "content": "A hand-drawn arrow that draws itself as customers scroll. It shows fully drawn for visitors who prefer reduced motion." },
+      { "type": "url", "id": "link", "label": "Link", "info": "Where the arrow goes when clicked, for example the next section or a collection." },
+      { "type": "text", "id": "label", "label": "Link label", "info": "Read by screen readers. Describe where the arrow goes.", "default": "See the collection" }
+    ] }
+  ],
+  "presets": [{ "name": "Rich text", "blocks": [ { "type": "eyebrow" }, { "type": "heading" }, { "type": "text" }, { "type": "button" } ] }]
+}
+{% endschema %}

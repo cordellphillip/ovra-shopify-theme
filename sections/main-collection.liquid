@@ -1,0 +1,195 @@
+{%- paginate collection.products by section.settings.per_page -%}
+  <div class="block-section collection-page">
+    <header class="page-head">
+      {%- if section.settings.show_image and collection.image -%}
+        {%- assign banner_alt = collection.image.alt | default: collection.title -%}
+        <div class="collection-hero{% if section.settings.banner_heading != blank or section.settings.banner_text != blank %} collection-hero--text{% endif %}{% if section.settings.banner_wide %} collection-hero--wide{% endif %}" style="--banner-y: {{ section.settings.banner_position }}%">
+          {{
+            collection.image
+            | image_url: width: 2000
+            | image_tag: widths: '600, 900, 1200, 1600, 2000', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: banner_alt
+          }}
+          {%- if section.settings.banner_heading != blank or section.settings.banner_text != blank -%}
+            <div class="collection-hero__text">
+              {%- if section.settings.banner_heading != blank -%}<p class="collection-hero__heading">{{ section.settings.banner_heading }}</p>{%- endif -%}
+              {%- if section.settings.banner_text != blank -%}<p class="collection-hero__copy">{{ section.settings.banner_text | escape }}</p>{%- endif -%}
+              {%- if section.settings.banner_button_label != blank -%}
+                <a class="collection-hero__button" href="{{ section.settings.banner_button_link | default: collection.url }}">{% render 'icon', name: 'chevron-right' %}{{ section.settings.banner_button_label | escape }}</a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+      {%- comment -%} Chips: the menu group this collection belongs to. A collection with sub-collections in the menu shows them (with "All" selected); a sub-collection shows its siblings with itself selected. {%- endcomment -%}
+      {%- liquid
+        assign chip_parent = nil
+        assign chip_menu = linklists[section.settings.chips_menu]
+        if section.settings.show_chips and chip_menu != blank
+          for top in chip_menu.links
+            for child in top.links
+              if chip_parent == nil and child.url == collection.url and child.links.size > 0
+                assign chip_parent = child
+              endif
+            endfor
+          endfor
+          if chip_parent == nil
+            for top in chip_menu.links
+              for child in top.links
+                for grandchild in child.links
+                  if chip_parent == nil and grandchild.url == collection.url
+                    assign chip_parent = child
+                  endif
+                endfor
+              endfor
+            endfor
+          endif
+          if chip_parent == nil
+            for top in chip_menu.links
+              if chip_parent == nil and top.url == collection.url and top.links.size > 0
+                assign chip_parent = top
+              endif
+            endfor
+          endif
+        endif
+        assign count_label = section.settings.count_label | default: 'products'
+        if collection.products_count == 1
+          assign count_label = count_label | remove_last: 's'
+        endif
+      -%}
+      <div class="section-head collection-head">
+        <div>
+          {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+          <h1 class="section-title">{{ collection.title | escape }}</h1>
+        </div>
+        <p class="section-count" role="status">{{ collection.products_count }} {{ count_label | escape }}</p>
+      </div>
+      {%- if section.settings.show_description and collection.description != blank -%}
+        <div class="rte section-intro">{{ collection.description }}</div>
+      {%- endif -%}
+    </header>
+
+    <div class="collection-toolbar">
+      {%- if chip_parent != nil -%}
+        <nav class="filter-chips" aria-label="{{ chip_parent.title | escape }}">
+          <a class="chip" href="{{ chip_parent.url }}"{% if chip_parent.url == collection.url %} aria-current="page"{% endif %}>{{ 'products.facets.all' | t }}</a>
+          {%- for link in chip_parent.links -%}
+            <a class="chip" href="{{ link.url }}"{% if link.url == collection.url %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+
+      {%- if section.settings.enable_filtering -%}
+        {%- liquid
+          assign sort_value = collection.sort_by | default: collection.default_sort_by
+          assign active_count = 0
+          for filter in collection.filters
+            assign active_count = active_count | plus: filter.active_values.size
+            if filter.min_value.value != nil or filter.max_value.value != nil
+              assign active_count = active_count | plus: 1
+            endif
+          endfor
+        -%}
+        <details class="filter-drawer" data-filter-drawer>
+          <summary class="filter-button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+            {{ 'products.facets.filter' | t }}
+            {%- if active_count > 0 -%}<span class="filter-button__n">{{ active_count }}</span>{%- endif -%}
+          </summary>
+          <div class="filter-drawer__panel" role="dialog" aria-label="{{ 'products.facets.filter' | t }}">
+            <div class="filter-drawer__head">
+              <h2>{{ 'products.facets.filter' | t }}</h2>
+              <button type="button" class="filter-drawer__close" data-filter-close aria-label="{{ 'general.accessibility.close' | t }}">{% render 'icon', name: 'close' %}</button>
+            </div>
+            <div class="filter-drawer__body">
+              {% render 'facets', results: collection, sort_by: sort_value, clear_url: collection.url %}
+            </div>
+          </div>
+        </details>
+      {%- endif -%}
+    </div>
+
+    {%- if collection.products.size > 0 -%}
+      <ul class="product-grid" style="--cols: {{ section.settings.columns }}">
+        {%- for product in collection.products -%}
+          {%- if paginate.current_page == 1 -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type != 'tile' -%}{%- continue -%}{%- endif -%}
+              {%- liquid
+                assign tile_here = true
+                if block.settings.collections.size > 0
+                  assign tile_here = false
+                  for c in block.settings.collections
+                    if c.handle == collection.handle
+                      assign tile_here = true
+                    endif
+                  endfor
+                endif
+                assign tile_pos = block.settings.position | at_most: collection.products.size
+              -%}
+              {%- if tile_here and tile_pos == forloop.parentloop.index -%}
+                <li class="grid-tile" {{ block.shopify_attributes }}>
+                  <a class="grid-tile__link" href="{{ block.settings.link | default: '#' }}">
+                    {%- if block.settings.image != blank -%}
+                      {{ block.settings.image | image_url: width: 1000 | image_tag: widths: '400, 600, 800, 1000', sizes: '(min-width: 990px) 25vw, 50vw', loading: 'lazy', class: 'grid-tile__img', alt: block.settings.image.alt }}
+                    {%- else -%}
+                      {{ 'lifestyle-1' | placeholder_svg_tag: 'grid-tile__img' }}
+                    {%- endif -%}
+                    <span class="grid-tile__text">
+                      {%- if block.settings.heading != blank -%}<span class="grid-tile__heading">{{ block.settings.heading }}</span>{%- endif -%}
+                      {%- if block.settings.link_label != blank -%}<span class="grid-tile__cta">{{ block.settings.link_label | escape }}{% render 'icon', name: 'arrow-right' %}</span>{%- endif -%}
+                    </span>
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- assign loading = 'lazy' -%}
+          {%- if forloop.index <= section.settings.columns -%}{%- assign loading = 'eager' -%}{%- endif -%}
+          <li>{% render 'product-card', product: product, loading: loading %}</li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <p class="empty-state">{{ 'products.facets.no_results' | t }} <a href="{{ collection.url }}">{{ 'products.facets.clear_all' | t }}</a></p>
+    {%- endif -%}
+
+    {% render 'pagination', paginate: paginate %}
+  </div>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Collection grid",
+  "tag": "section",
+  "class": "section-main-collection",
+  "settings": [
+    { "type": "range", "id": "per_page", "min": 8, "max": 48, "step": 4, "label": "Products per page", "default": 16 },
+    { "type": "range", "id": "columns", "min": 2, "max": 5, "step": 1, "label": "Columns on desktop", "default": 4 },
+    { "type": "checkbox", "id": "show_image", "label": "Show collection image", "info": "Add an image to the collection in your admin.", "default": true },
+    { "type": "inline_richtext", "id": "banner_heading", "label": "Image heading", "info": "Shown over the collection image, when the collection has one." },
+    { "type": "text", "id": "banner_text", "label": "Image text" },
+    { "type": "text", "id": "banner_button_label", "label": "Image button label" },
+    { "type": "url", "id": "banner_button_link", "label": "Image button link" },
+    { "type": "range", "id": "banner_position", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Image position", "info": "0% shows the top of the photo, 100% the bottom.", "default": 50 },
+    { "type": "checkbox", "id": "banner_wide", "label": "Wider than the page", "default": false },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    { "type": "checkbox", "id": "enable_filtering", "label": "Show filters and sorting", "info": "Opens from a Filter button. Choose filters in the Search and Discovery app.", "default": true },
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "eyebrow", "label": "Small text above the title" },
+    { "type": "text", "id": "count_label", "label": "Count label", "info": "Shown after the number of products, such as pieces or pairs.", "default": "products" },
+    { "type": "header", "content": "Category chips" },
+    { "type": "checkbox", "id": "show_chips", "label": "Show category chips", "default": true },
+    { "type": "link_list", "id": "chips_menu", "label": "Menu", "info": "Chips come from the menu group this collection sits in.", "default": "main-menu" }
+  ],
+  "blocks": [
+    { "type": "tile", "name": "Photo tile", "settings": [
+      { "type": "paragraph", "content": "A full-height photo between the products, such as an on-model shot. Shows on the first page." },
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Built for cold nights" },
+      { "type": "url", "id": "link", "label": "Link" },
+      { "type": "text", "id": "link_label", "label": "Link label", "default": "Shop the look" },
+      { "type": "range", "id": "position", "min": 1, "max": 24, "step": 1, "label": "Show before product", "default": 6 },
+      { "type": "collection_list", "id": "collections", "label": "Only on these collections", "info": "Leave empty to show on every collection using this template. On shorter collections the tile moves up to fit." }
+    ] }
+  ]
+}
+{% endschema %}

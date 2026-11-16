@@ -1,0 +1,36 @@
+<article class="block-section narrow article">
+  <p class="eyebrow">{{ article.published_at | time_tag: format: 'date' }}</p>
+  <h1 class="page-title">{{ article.title | escape }}</h1>
+  {%- if article.image -%}
+    {{ article.image | image_url: width: 1600 | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 990px) 800px, 90vw', class: 'article__img', alt: article.image.alt | default: article.title }}
+  {%- endif -%}
+  <div class="rte">{{ article.content }}</div>
+  {%- if blog.comments_enabled? -%}
+    <section class="comments" aria-labelledby="CommentsTitle">
+      <h2 id="CommentsTitle" class="eyebrow">{{ 'blogs.comments.title' | t: count: article.comments_count }}</h2>
+      {%- paginate article.comments by 10 -%}
+        <ul class="comments__list">
+          {%- for comment in article.comments -%}
+            <li><div class="rte">{{ comment.content }}</div><p class="page-count">{{ comment.author }} · {{ comment.created_at | time_tag: format: 'date' }}</p></li>
+          {%- endfor -%}
+        </ul>
+        {% render 'pagination', paginate: paginate %}
+      {%- endpaginate -%}
+      {%- form 'new_comment', article, class: 'account-form' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="form-success" role="status">{% if blog.moderated? %}{{ 'blogs.comments.success_moderated' | t }}{% else %}{{ 'blogs.comments.success' | t }}{% endif %}</p>
+        {%- endif -%}
+        {%- if form.errors -%}<div class="form-error" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+        <label class="field">{{ 'blogs.comments.name' | t }}<input type="text" name="comment[author]" value="{{ form.author }}" autocomplete="name" required></label>
+        <label class="field">{{ 'customer.fields.email' | t }}<input type="email" name="comment[email]" value="{{ form.email }}" autocomplete="email" required></label>
+        <label class="field">{{ 'blogs.comments.message' | t }}<textarea name="comment[body]" rows="5" required>{{ form.body }}</textarea></label>
+        <button class="button button--solid">{{ 'blogs.comments.post' | t }}</button>
+      {%- endform -%}
+    </section>
+  {%- endif -%}
+  <a class="link-arrow" href="{{ blog.url }}">{{ 'blogs.article.back' | t: title: blog.title }}{% render 'icon', name: 'arrow-right' %}</a>
+</article>
+
+{% schema %}
+{ "name": "Article", "tag": "section", "class": "section-main-article", "settings": [] }
+{% endschema %}

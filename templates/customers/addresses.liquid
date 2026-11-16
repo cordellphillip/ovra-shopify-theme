@@ -1,0 +1,33 @@
+<div class="block-section narrow account-form">
+  <a class="link-arrow" href="{{ routes.account_url }}">{{ 'customer.account.return' | t }}</a>
+  <h1 class="page-title">{{ 'customer.addresses.title' | t }}</h1>
+  {%- paginate customer.addresses by 10 -%}
+    <ul class="address-list">
+      {%- for address in customer.addresses -%}
+        <li>
+          {%- if address == customer.default_address -%}<p class="eyebrow">{{ 'customer.addresses.default' | t }}</p>{%- endif -%}
+          {{ address | format_address }}
+          <details>
+            <summary>{{ 'customer.addresses.edit' | t }}</summary>
+            {%- form 'customer_address', address -%}
+              {% render 'address-fields', form: form, id: address.id %}
+              <button class="button button--solid">{{ 'customer.addresses.update' | t }}</button>
+            {%- endform -%}
+          </details>
+          <form method="post" action="/account/addresses/{{ address.id }}">
+            <input type="hidden" name="_method" value="delete">
+            <button class="button-link">{{ 'customer.addresses.delete' | t }}</button>
+          </form>
+        </li>
+      {%- endfor -%}
+    </ul>
+    {% render 'pagination', paginate: paginate %}
+  {%- endpaginate -%}
+  <details>
+    <summary class="button">{{ 'customer.addresses.add' | t }}</summary>
+    {%- form 'customer_address', customer.new_address -%}
+      {% render 'address-fields', form: form, id: 'new' %}
+      <button class="button button--solid">{{ 'customer.addresses.add' | t }}</button>
+    {%- endform -%}
+  </details>
+</div>
