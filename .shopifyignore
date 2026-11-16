@@ -1,0 +1,11 @@
+# Not part of the theme: kept in the repo for development only
+docs/**
+tools/**
+tests/**
+dist/**
+.github/**
+package.json
+README.md
+CASE_STUDY.md
+LICENSE
+listings/**
