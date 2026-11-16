@@ -25,6 +25,17 @@
           {%- liquid
             assign front = product.featured_media
             assign back = blank
+            comment
+              The hangers in view on first load are fetched straight away, the rest wait until scrolled to
+            endcomment
+            assign img_loading = 'lazy'
+            assign img_priority = 'auto'
+            if forloop.index <= 4
+              assign img_loading = 'eager'
+            endif
+            if forloop.first
+              assign img_priority = 'high'
+            endif
             if product.media[1].media_type == 'image'
               assign back = product.media[1]
             endif
@@ -43,12 +54,12 @@
             {%- if section.settings.show_tags -%}<span class="rail__tag" aria-hidden="true">{{ product.price | money_without_trailing_zeros }}</span>{%- endif -%}
             <span class="rail__garment" aria-hidden="true">
               {%- if front != blank -%}
-                {%- capture layer_img -%}{{ front.preview_image | image_url: width: 450 | image_tag: loading: 'lazy', alt: '' }}{%- endcapture -%}
+                {%- capture layer_img -%}{{ front.preview_image | image_url: width: 450 | image_tag: loading: img_loading, alt: '' }}{%- endcapture -%}
                 {%- for z in (-4..4) -%}<span class="rail__layer" style="--z: {{ z }}">{{ layer_img }}</span>{%- endfor -%}
               {%- endif -%}
               <span class="rail__face rail__face--front">
                 {%- if front != blank -%}
-                  {{ front.preview_image | image_url: width: 600 | image_tag: widths: '300, 450, 600', sizes: '280px', loading: 'lazy', alt: '' }}
+                  {{ front.preview_image | image_url: width: 600 | image_tag: widths: '300, 450, 600', sizes: '280px', loading: img_loading, fetchpriority: img_priority, alt: '' }}
                 {%- else -%}
                   {{ 'product-1' | placeholder_svg_tag: 'placeholder' }}
                 {%- endif -%}

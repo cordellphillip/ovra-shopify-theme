@@ -118,7 +118,12 @@
             {%- else -%}
               {%- liquid
                 assign priority = 'auto'
+                assign frame_class = 'turntable__frame'
                 if i == 0
+                  comment
+                    Visible before the script runs, so the first frame paints straight away
+                  endcomment
+                  assign frame_class = 'turntable__frame is-active'
                   assign first_frame_src = m.preview_image | image_url: width: 480
                   if loading == 'eager'
                     assign priority = 'high'
@@ -135,7 +140,7 @@
                   loading: loading,
                   fetchpriority: priority,
                   draggable: 'false',
-                  class: 'turntable__frame',
+                  class: frame_class,
                   data-frame: i,
                   data-group: group
               }}

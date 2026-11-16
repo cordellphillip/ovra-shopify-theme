@@ -234,6 +234,8 @@ class OvraTurntable extends HTMLElement {
   show(i) {
     if (i === this.current) return;
     this.frames[this.current]?.classList.remove('is-active');
+    // The first frame arrives already visible in the HTML; hand it over on the first paint.
+    if (this.current === -1) this.allFrames?.forEach((f) => f.classList.remove('is-active'));
     this.frames[i]?.classList.add('is-active');
     this.frames[i]?.classList.remove('is-blend');
     this.frames[i]?.style.removeProperty('opacity');
