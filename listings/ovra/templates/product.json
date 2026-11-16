@@ -1,0 +1,21 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "title": { "type": "title", "settings": { "show_subtitle": true, "show_rule": true } },
+        "specs": { "type": "specs", "settings": { "show_sku": true, "show_color": false, "show_price": false, "show_release": true } },
+        "price": { "type": "price", "settings": {} },
+        "variant_picker": { "type": "variant_picker", "settings": { "color_style": "swatches" } },
+        "buy_buttons": { "type": "buy_buttons", "settings": { "show_dynamic_checkout": true, "show_gift_card_recipient": true } },
+        "pickup": { "type": "pickup", "settings": {} },
+        "complementary": { "type": "complementary", "settings": { "heading": "Pairs well with", "limit": 3 } },
+        "description": { "type": "description", "settings": { "heading": "Product details" } }
+      },
+      "block_order": ["title", "specs", "price", "variant_picker", "buy_buttons", "pickup", "complementary", "description"],
+      "settings": { "rotation_speed": 30, "show_ring": true, "show_disc": true, "show_wordmark": true, "wordmark": "", "show_gallery": true }
+    },
+    "recommendations": { "type": "product-recommendations", "settings": { "heading": "You may also like", "limit": 4 } }
+  },
+  "order": ["main", "recommendations"]
+}

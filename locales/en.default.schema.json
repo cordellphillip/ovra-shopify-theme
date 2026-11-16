@@ -1,0 +1,97 @@
+{
+  "settings_schema": {
+    "cart": {
+      "name": "Cart",
+      "settings": {
+        "ajax": "Add to cart without leaving the page",
+        "ajax_info": "Shows a confirmation toast and updates the cart count.",
+        "note": "Show order note on cart page"
+      }
+    },
+    "colors": {
+      "name": "Colors",
+      "settings": {
+        "background": "Background",
+        "text": "Text",
+        "muted": "Muted text",
+        "line": "Borders",
+        "accent": "Button background",
+        "highlight": "Highlight background",
+        "canvas": "Canvas background",
+        "canvas_info": "Shows behind the page card when the framed layout is on.",
+        "page_header": "Page",
+        "accent_header": "Buttons and highlights",
+        "canvas_header": "Framed layout canvas",
+        "accent_info": "Also used for links, sale prices and the orbit ring.",
+        "accent_text": "Button text",
+        "highlight_info": "Used for badges and the highlighted menu link.",
+        "highlight_text": "Highlight text",
+        "canvas_text": "Canvas text"
+      }
+    },
+    "favicon": {
+      "name": "Favicon",
+      "settings": {
+        "image": "Favicon image",
+        "info": "Shown at 32 x 32px."
+      }
+    },
+    "layout": {
+      "name": "Layout",
+      "settings": {
+        "framed": "Framed layout",
+        "framed_info": "Places the store in a rounded card on a colored canvas.",
+        "page_width": "Page width",
+        "radius": "Corner radius",
+        "topo": "Topographic canvas pattern"
+      }
+    },
+    "motion": {
+      "name": "Motion",
+      "settings": {
+        "enable": "Enable animations",
+        "enable_info": "Visitors who prefer reduced motion never see auto-rotation, whatever this setting."
+      }
+    },
+    "product_cards": {
+      "name": "Product cards",
+      "settings": {
+        "secondary": "Show second image on hover",
+        "swatches": "Show color swatches",
+        "vendor": "Show vendor"
+      }
+    },
+    "social": {
+      "name": "Social media",
+      "settings": {
+        "info": "Add the full link to each profile. Icons show in the footer for every link you add."
+      }
+    },
+    "typography": {
+      "name": "Typography",
+      "settings": {
+        "body": "Body font",
+        "heading": "Heading font",
+        "heading_scale": "Heading size",
+        "display_header": "Display font",
+        "display_weight": "Display weight",
+        "display_weight_info": "Uses the closest weight the font has.",
+        "weight_regular": "Regular",
+        "weight_bold": "Bold",
+        "weight_heavy": "Heavy",
+        "display_font": "Display font",
+        "display_font_info": "Used for the oversized words in the editorial hero. Bold, rounded or retro fonts work best.",
+        "display_scale": "Display size",
+        "display_tracking": "Display letter spacing",
+        "display_tracking_info": "Tighten for wide fonts (around -5% suits heavy sans fonts), loosen for script fonts."
+      }
+    },
+    "help": {
+      "name": "Theme guide",
+      "settings": {
+        "guide": "New to OVRA? The [theme guide](https://docs.google.com/document/d/1YMesT5TczbDc8ZB-E1cm3wOqjtTL6SGQ8F5Dfxc0New/edit?usp=sharing) walks through setup: the 360° turntable, menus, colors and every section.",
+        "support": "Stuck? Check the [FAQ](https://docs.google.com/document/d/1YMesT5TczbDc8ZB-E1cm3wOqjtTL6SGQ8F5Dfxc0New/edit?usp=sharing) first, then email [ovra.support@gmail.com](mailto:ovra.support@gmail.com). Duplicate your theme before editing code."
+      }
+    }
+  }
+}

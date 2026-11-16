@@ -1,0 +1,29 @@
+{
+ "aoDirs": 48,
+ "aoSkip": [
+  "stitches"
+ ],
+ "nm": 1.0,
+ "sheen": 0.14,
+ "mat": {
+  "stitches": {
+   "rough": 0.7
+  },
+  "Rib_2X2_468gsm_hoodie_end": {
+   "rough": 1.6
+  },
+  "Sweat_Rib_1X1_319gsm_hoodie": {
+   "rough": 1.6
+  },
+  "Sweat_hood_Rib_1X1_319gsm_hood": {
+   "rough": 1.6
+  }
+ },
+ "frames": 120,
+ "start": 0,
+ "view": {
+  "elev": 6,
+  "dist": 3.0,
+  "fov": 24
+ }
+}

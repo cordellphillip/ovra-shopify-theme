@@ -1,0 +1,7 @@
+/* comparison only: photo in place of the spin */
+.editorial--photo .editorial__photo { position: absolute; inset: -4% 17% -2%; z-index: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .45); }
+.editorial--photo .editorial__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; animation: photo-drift 18s ease-in-out infinite alternate; }
+.editorial--photo .editorial__disc { display: none; }
+.editorial--photo .editorial__ring { z-index: 1; top: 58%; width: 104%; left: -2%; }
+@keyframes photo-drift { from { transform: scale(1.04); } to { transform: scale(1.12) translateY(-1.5%); } }
+@media (prefers-reduced-motion: reduce) { .editorial--photo .editorial__photo img { animation: none; } }

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OVRA Shopify theme — Case study · Cordell Phillip</title>
+<meta name="description" content="How I turned a static Adobe XD sneaker concept into OVRA, a minimal Shopify Online Store 2.0 theme with an auto-rotating 360° product hero.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f6f7f4; --surface:#fff; --ink:#14170f; --muted:#5b6152; --line:#dfe2d8;
+  --lime:#b9e32f; --lime-ink:#1c2406; --tomato:#d8402b;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--body);padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--tomato);outline-offset:3px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;letter-spacing:-.02em;text-wrap:balance}
+img{max-width:100%;height:auto;display:block}
+.mono{font:500 12.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+nav.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px;flex-wrap:wrap}
+nav.top a{text-decoration:none;font-weight:700}
+nav.top .links{display:flex;gap:20px;flex-wrap:wrap}
+nav.top .links a{font-weight:500;color:var(--muted)}
+header.hero{padding-block:48px 32px;display:grid;gap:18px}
+header.hero h1{font-size:clamp(40px,7vw,76px);font-weight:800;max-width:16ch}
+header.hero h1 em{font-style:normal;background:var(--lime);color:var(--lime-ink);padding:0 .14em;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lede{max-width:60ch;color:var(--muted);font-size:19px;margin:0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.btn{display:inline-block;padding:13px 22px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;border:2px solid var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font:500 13px var(--mono);padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+figure{margin:0}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.shot figcaption{padding:14px 20px 18px;color:var(--muted);font-size:15px}
+.shot figcaption b{color:var(--ink);font-family:var(--display);display:block;font-size:17px}
+section{padding-block:56px;border-top:1px solid var(--line)}
+section>.mono{display:block;margin-bottom:12px}
+h2{font-size:clamp(28px,4.2vw,44px);margin-bottom:18px}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 14px}
+.muted{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 28px;margin:28px 0 0}
+.facts dt{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:4px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;list-style:none;padding:0;margin:0}
+.cards li{padding-top:14px;border-top:3px solid var(--lime)}
+.cards p{color:var(--muted);font-size:15.5px;margin:0}
+.tiers{counter-reset:t;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.tiers li{counter-increment:t;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tiers li::before{content:counter(t);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tomato);color:#fff;font:800 18px var(--display)}
+.tiers p{margin:0;color:var(--muted);font-size:15.5px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{text-align:left;padding:14px 18px;vertical-align:top;border-bottom:1px solid var(--line);font-size:15.5px}
+th{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+pre{margin:0;background:var(--ink);color:#e9eddf;border-radius:14px;padding:18px 20px;overflow-x:auto;font:400 13.5px/1.6 var(--mono)}
+pre .c{color:#9aa38a}pre .k{color:var(--lime)}pre .s{color:#ff9b88}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat b{display:block;font:800 34px/1 var(--display)}
+.stat span{color:var(--muted);font-size:14px}
+.strip{border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.checklist{columns:2 260px;column-gap:28px;padding-left:18px;color:var(--muted)}
+.checklist li{break-inside:avoid;margin-bottom:6px}
+.done{color:var(--ink)}
+.done::marker{content:"✓  ";color:#5f8a00}
+.todo::marker{content:"○  "}
+footer{padding-block:28px 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:700px){header.hero{padding-block:28px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Case study">
+  <a href="#top">Cordell Phillip</a>
+  <div class="links"><a href="#problem">Problem</a><a href="#turntable">Turntable</a><a href="#process">Process</a><a href="#challenges">Challenges</a><a href="#results">Results</a></div>
+</nav>
+
+<header class="hero" id="top">
+  <span class="mono">Personal project · Shopify theme development · 2026</span>
+  <h1>From a static XD shot to a <em>sellable</em> Shopify theme.</h1>
+  <p class="lede">OVRA is a minimal Online Store 2.0 theme for sneaker and apparel brands. Its homepage hero spins the product a full 360° on its own, using whatever media the merchant has. I designed and built it end to end, starting from a UI concept I made in Adobe XD a couple of years ago.</p>
+  <div class="pills" aria-label="Skills used">
+    <span class="pill">Shopify OS 2.0</span><span class="pill">Liquid</span><span class="pill">JavaScript (Web Components)</span><span class="pill">CSS</span><span class="pill">Accessibility</span><span class="pill">Adobe XD</span><span class="pill">Python</span><span class="pill">GitHub Actions</span>
+  </div>
+  <div class="cta">
+    <a class="btn pri" href="index.html">Open the live preview</a>
+    <a class="btn" href="https://github.com/cordellphillip/ovra-shopify-theme" rel="noopener">View the code</a>
+  </div>
+</header>
+
+<figure class="shot">
+  <img src="screenshots/01-hero-desktop.png" alt="OVRA theme homepage: product details on the left, a red and white high-top sneaker in front of a giant OVRA wordmark and a red orbit ring, and a thumbnail rail on the right" width="1440" height="900">
+  <figcaption><b>Turntable hero</b>The XD layout, rebuilt as a theme section. Each slide is a product the merchant picks in the theme editor.</figcaption>
+</figure>
+
+<dl class="facts">
+  <div><dt>Role</dt><dd>Designer and Shopify theme developer (solo)</dd></div>
+  <div><dt>Type</dt><dd>Personal project, built to sell as a theme</dd></div>
+  <div><dt>Audience</dt><dd>Merchants selling sneakers or clothing, and their shoppers</dd></div>
+  <div><dt>Stack</dt><dd>Liquid, JSON templates, vanilla JS, CSS custom properties</dd></div>
+  <div><dt>Tooling</dt><dd>Node test runner, custom theme linter, Python asset pipeline, GitHub Actions</dd></div>
+  <div><dt>Deliverables</dt><dd>Theme zip, 18 sections, 3 style presets, preview site, sample 3D media</dd></div>
+</dl>
+
+<section id="problem">
+  <span class="mono">The problem</span>
+  <h2>A good-looking comp is not a store</h2>
+  <div class="grid2">
+    <div>
+      <p>The original XD file was a single screen: a famous sneaker on a red topographic background, specs on the left, a giant brand wordmark, a thumbnail rail and a 01/02/03 pager. It looked finished, but nothing in it had to cope with real products, real merchants or real shoppers.</p>
+      <p>Turning it into a theme meant answering questions the comp skipped. What happens when a merchant has one photo, not a studio shoot? What happens when a product has 12 colors? Can a keyboard user move between slides, and can someone who gets motion sickness stop the spinning?</p>
+    </div>
+    <div>
+      <h3>Goals</h3>
+      <ul class="muted">
+        <li>Keep the composition of the XD concept, but stripped back so clothing brands can use it too.</li>
+        <li>An auto-rotating hero that works with any product media.</li>
+        <li>Every visual choice is a theme setting, so merchants never need to edit code.</li>
+        <li>Accessible and fast by default, and no framework.</li>
+        <li>Original code and branding, so the theme can be sold.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="rebrand">
+  <span class="mono">Decision 1</span>
+  <h2>Rebrand before you build</h2>
+  <p class="muted">The concept used a real brand's logo and a real shoe. That's fine for a design exercise, but it can't ship. A theme built on someone else's trademark can't be listed for sale, and a public repo using it invites a takedown. Shopify's Theme Store also requires fully original code, with no credits inside the theme files. I created <strong>OVRA</strong>, a fictional brand with its own orbit mark. The giant wordmark became a setting, so each merchant's own name (or nothing) fills that space.</p>
+</section>
+
+<section id="turntable">
+  <span class="mono">Decision 2</span>
+  <h2>A turntable that works with any media</h2>
+  <p class="muted">Most merchants don't have 3D models. Some have a 360° photo set. Almost all have at least one photo. Instead of making the spin a premium feature that breaks on real stores, the turntable snippet picks the best media each product has:</p>
+  <ol class="tiers">
+    <li><div><h3>3D model</h3><p>If the product has a .glb, it renders with Shopify's <code>model-viewer</code> with <code>auto-rotate</code> and drag to spin. The library loads through Shopify's feature loader only when a model exists.</p></div></li>
+    <li><div><h3>360° photo set</h3><p>Six or more photos with <code>#spin</code> in their alt text play as frames on a requestAnimationFrame loop. Drag or use the arrow keys to scrub. Tag a set <code>#spin:Red</code> and picking the Red swatch swaps the whole spin while keeping the viewing angle. The frames are hidden from screen readers, and the stage gets one accessible label.</p></div></li>
+    <li><div><h3>Single photo</h3><p>A slow CSS 3D sway and float, so a single photo still feels alive.</p></div></li>
+  </ol>
+  <figure class="strip" style="margin-top:22px">
+    <img src="screenshots/06-360-frames.png" alt="Six frames of the Court 1 High turning: three in green, three in red" width="3120" height="379" loading="lazy">
+  </figure>
+  <p class="muted" style="margin-top:12px;font-size:15px">Demo media from one photo: I only had a single side-view shot of the shoe, so I wrote a small pipeline. It cuts the shoe out with GrabCut and restores the dark outsole that GrabCut dropped against the moss. It recolors only the green panels to make the Red colorway, then inflates the silhouette into a 2.5D solid. From that it renders 36 frames and a vertex-coloured .glb per color.</p>
+  <figure class="strip" style="margin-top:16px"><img src="screenshots/07-colorways.png" alt="The Court 1 High cut out in its original green and in red; only the green panels changed" width="2044" height="639" loading="lazy"></figure>
+<pre><code><span class="c">{%- comment -%} snippets/turntable.liquid {%- endcomment -%}</span>
+<span class="k">assign</span> model = product.media | where: <span class="s">'media_type'</span>, <span class="s">'model'</span> | first
+<span class="k">if</span> model != blank          <span class="c">→ mode = 'model'</span>
+<span class="k">elsif</span> frame_count >= 6      <span class="c">→ mode = 'frames'   # images tagged #spin</span>
+<span class="k">elsif</span> product.featured_media <span class="c">→ mode = 'sway'</span></code></pre>
+</section>
+
+<section id="motion">
+  <span class="mono">Decision 3</span>
+  <h2>Motion people can stop</h2>
+  <ul class="cards">
+    <li><h3>Visible pause button</h3><p>Anything that moves for more than five seconds needs a way to stop it (WCAG 2.2.2). Every turntable has a labelled pause/play toggle.</p></li>
+    <li><h3>Reduced motion respected</h3><p>Visitors with <code>prefers-reduced-motion</code> get a still product they can still drag. A store-wide setting can also turn motion off.</p></li>
+    <li><h3>Idle when hidden</h3><p>An IntersectionObserver and a check for hidden slides stop rendering anything off-screen, so three spinning slides cost the same as one.</p></li>
+    <li><h3>Keyboard first</h3><p>Arrow keys move through the rail, Home and End work in the menus, and slide changes are announced in a polite live region.</p></li>
+  </ul>
+</section>
+
+<section id="process">
+  <span class="mono">Process</span>
+  <h2>How it was built</h2>
+  <ul class="cards">
+    <li><h3>Audit the comp</h3><p>Listed every element in the XD file and wrote down which theme setting or Shopify object should drive it.</p></li>
+    <li><h3>Prototype in plain HTML</h3><p>Rebuilt the screen as a static page to settle layout, motion and breakpoints before writing any Liquid.</p></li>
+    <li><h3>Componentize</h3><p>Split it into a reusable <code>product-showcase</code> snippet shared by the hero and the product page, plus <code>&lt;ovra-turntable&gt;</code> and <code>&lt;ovra-hero&gt;</code> web components.</p></li>
+    <li><h3>Commerce layer</h3><p>Variant picking, swatches, AJAX add to cart, filtering, sorting, cart, accounts, gift cards, unit pricing, selling plans and localization.</p></li>
+    <li><h3>Verify</h3><p>Unit tests for the pure logic, a custom linter for theme structure, and a headless-Chrome run through every hero interaction.</p></li>
+  </ul>
+  <div class="grid2" style="margin-top:28px">
+    <figure class="shot"><img loading="lazy" src="screenshots/02-hero-mobile.png" alt="OVRA on a phone: the spinning shoe on top, specs and add-to-cart below" width="780" height="1688" style="max-height:620px;object-fit:cover;object-position:top"><figcaption><b>Phone layout</b>The stage comes first, the rail sits under the details, and touch targets are at least 44px.</figcaption></figure>
+    <div style="display:grid;gap:24px">
+      <figure class="shot"><img loading="lazy" src="screenshots/03-add-to-cart.png" alt="Add to cart toast reading Added to cart: Court 1 High, View cart, with the cart badge showing 1" width="1440" height="900"><figcaption><b>AJAX cart</b>Adds without a page reload, updates the badge and shows a toast that screen readers announce.</figcaption></figure>
+      <figure class="shot"><img loading="lazy" src="screenshots/08-mega-menu.png" alt="Shoes dropdown menu with four columns: New Drops, Lifestyle, Running and Training" width="1352" height="358"><figcaption><b>Dropdown menus</b>Built from the store's own three-level navigation. It opens on hover or click, works with the keyboard, and turns into accordions on phones.</figcaption></figure>
+      <figure class="shot"><img loading="lazy" src="screenshots/05-product-grid.png" alt="Grid of four sneaker product cards with prices, a sale badge and color dots" width="1128" height="545"><figcaption><b>Product cards</b>A second image on hover, color dots from Shopify's swatch data, and focal points respected.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="challenges">
+  <span class="mono">Problem solving</span>
+  <h2>Challenges and fixes</h2>
+  <div class="tbl"><table>
+    <thead><tr><th scope="col">Challenge</th><th scope="col">What I did</th></tr></thead>
+    <tbody>
+      <tr><td>Most merchants can't produce a 360° spin</td><td>Built a three-tier fallback (3D model, then photo sequence, then sway), so the hero never breaks and gets better as the media gets better.</td></tr>
+      <tr><td>Auto-rotating content can fail accessibility</td><td>Added a pause control, reduced-motion handling, pausing off-screen, and keyboard scrubbing.</td></tr>
+      <tr><td>Hidden slides were still animating</td><td>Each turntable checks whether it's visible and whether its slide is hidden on every state change, and the hero wakes only the active one.</td></tr>
+      <tr><td>A footer condition behaved wrongly</td><td>Liquid evaluates <code>and</code>/<code>or</code> right to left with no precedence. I split the logic into named booleans in a <code>{% liquid %}</code> block.</td></tr>
+      <tr><td>Rendered test frames had streaks</td><td>The painter's algorithm mis-sorted large triangles. I switched to dense Delaunay-triangulated surfaces and added a depth bias for each panel.</td></tr>
+      <tr><td>No Shopify CLI in my build sandbox</td><td>Wrote a Node linter that checks tag balance, schema JSON, template references, translations and assets. CI also runs the official <code>shopify theme check</code>.</td></tr>
+      <tr><td>Selling on the Theme Store vs. showing the code</td><td>Theme Store themes can't be distributed elsewhere, so the repo is all rights reserved instead of open source.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="results">
+  <span class="mono">Results</span>
+  <h2>Where it stands</h2>
+  <div class="stats">
+    <div class="stat"><b>18</b><span>theme sections</span></div>
+    <div class="stat"><b>3</b><span>style presets: Default, Mono, Volt</span></div>
+    <div class="stat"><b>~60 KB</b><span>zipped theme, no framework</span></div>
+    <div class="stat"><b>10/10</b><span>unit tests passing</span></div>
+    <div class="stat"><b>0</b><span>JS errors across the scripted interaction run</span></div>
+  </div>
+  <h3 style="margin-top:32px">Theme Store checklist</h3>
+  <p class="muted">I don't have Lighthouse scores yet because they need a live development store with real products. That's the next step.</p>
+  <ul class="checklist">
+    <li class="done">Original codebase (not derived from Dawn or Horizon)</li>
+    <li class="done">Sections everywhere, JSON templates</li>
+    <li class="done">Faceted filtering and sorting</li>
+    <li class="done">3D model media</li>
+    <li class="done">Variant images and swatches</li>
+    <li class="done">Accelerated checkout buttons</li>
+    <li class="done">Shop Pay Installments banner</li>
+    <li class="done">Unit pricing</li>
+    <li class="done">Selling plans</li>
+    <li class="done">Gift card recipient form</li>
+    <li class="done">Pickup availability</li>
+    <li class="done">App blocks and Custom Liquid</li>
+    <li class="done">Country, currency and language selectors</li>
+    <li class="done">Follow on Shop</li>
+    <li class="done">Cart notes and discounts</li>
+    <li class="done">Gift card, blog, article comments, contact, 404, password templates</li>
+    <li class="done">Image focal points</li>
+    <li class="todo">Predictive search</li>
+    <li class="todo">Video media and quick view</li>
+    <li class="todo">Complementary product recommendations</li>
+    <li class="done">Multi-level menus (desktop dropdowns + mobile accordions)</li>
+    <li class="done">Editorial homepage hero</li>
+    <li class="todo">Demo store and listing templates for each preset</li>
+    <li class="todo">Lighthouse: Performance ≥ 60, Accessibility ≥ 90</li>
+  </ul>
+</section>
+
+<section>
+  <span class="mono">What I learned</span>
+  <h2>Design for the worst-case input</h2>
+  <p class="muted" style="max-width:68ch">The comp only had to look right with one perfect product shot. The theme has to look right with whatever a merchant uploads at 11pm. Designing the fallbacks first, then the polished case, changed every decision after it: the turntable tiers, the settings, and the placeholder states in the theme editor.</p>
+</section>
+
+<footer><span>© 2026 Cordell Phillip</span><span>OVRA is a fictional brand. The sneaker artwork is original.</span></footer>
+</div>
+</body>
+</html>

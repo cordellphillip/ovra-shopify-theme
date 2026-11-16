@@ -1,0 +1,151 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="{{ settings.color_canvas }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+    {%- unless settings.type_heading_font.system? and settings.type_body_font.system? -%}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+    {%- endunless -%}
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {%- if current_page != 1 %} &ndash; {{ 'general.pagination.page' | t: page: current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {% render 'meta-tags' %}
+
+    {%- liquid
+      assign heading_bold = settings.type_heading_font | font_modify: 'weight', 'bolder'
+      assign body_bold = settings.type_body_font | font_modify: 'weight', 'bold'
+      assign body_medium = settings.type_body_font | font_modify: 'weight', '500'
+      assign display_font = settings.type_display_font
+      case settings.display_weight
+        when 'heavy'
+          assign display_try = settings.type_display_font | font_modify: 'weight', '800'
+          if display_try == nil
+            assign display_try = settings.type_display_font | font_modify: 'weight', 'bolder'
+          endif
+        when 'bold'
+          assign display_try = settings.type_display_font | font_modify: 'weight', 'bold'
+        else
+          assign display_try = nil
+      endcase
+      if display_try != nil
+        assign display_font = display_try
+      endif
+    -%}
+    {%- if settings.type_heading_font.system? == false -%}
+      <link rel="preload" as="font" href="{{ settings.type_heading_font | font_url }}" type="font/woff2" crossorigin>
+    {%- endif -%}
+
+    <style>
+      {{ settings.type_heading_font | font_face: font_display: 'swap' }}
+      {{ heading_bold | font_face: font_display: 'swap' }}
+      {{ settings.type_body_font | font_face: font_display: 'swap' }}
+      {{ body_bold | font_face: font_display: 'swap' }}
+      {{ body_medium | font_face: font_display: 'swap' }}
+      {{ display_font | font_face: font_display: 'swap' }}
+
+      :root {
+        --color-bg: {{ settings.color_background }};
+        --color-text: {{ settings.color_text }};
+        --color-muted: {{ settings.color_muted }};
+        --color-line: {{ settings.color_line }};
+        --color-accent: {{ settings.color_accent }};
+        --color-accent-contrast: {{ settings.color_accent_text }};
+        --color-highlight: {{ settings.color_highlight }};
+        --color-highlight-contrast: {{ settings.color_highlight_text }};
+        --color-canvas: {{ settings.color_canvas }};
+        --color-canvas-text: {{ settings.color_canvas_text }};
+        --color-canvas-deep: {{ settings.color_canvas | color_darken: 18 }};
+        --color-canvas-light: {{ settings.color_canvas | color_lighten: 12 }};
+        --color-soft: {{ settings.color_text | color_mix: settings.color_background, 6 }};
+
+        --font-heading: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+        --font-heading-weight: {{ settings.type_heading_font.weight }};
+        --font-heading-weight-bold: {{ heading_bold.weight | default: 700 }};
+        --font-heading-style: {{ settings.type_heading_font.style }};
+        --font-heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+        --font-body: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --font-body-weight: {{ settings.type_body_font.weight }};
+        --font-body-weight-bold: {{ body_bold.weight | default: 700 }};
+
+        --font-display: {{ display_font.family }}, {{ display_font.fallback_families }};
+        --font-display-weight: {{ display_font.weight }};
+        --font-display-style: {{ display_font.style }};
+        --font-display-scale: {{ settings.display_scale | divided_by: 100.0 }};
+        --font-display-tracking: {{ settings.display_tracking | divided_by: 100.0 }}em;
+        --font-display-leading: 1;
+        --font-display-top: -.04em;
+        --page-width: {{ settings.page_width }}px;
+        --page-width-base: {{ settings.page_width }}px;
+        --radius: {{ settings.corner_radius }}px;
+      }
+    </style>
+
+    {{ 'base.css' | asset_url | stylesheet_tag }}
+
+    <script>document.documentElement.classList.replace('no-js', 'js');</script>
+    <script src="{{ 'theme.js' | asset_url }}" type="module"></script>
+    <script src="{{ 'turntable.js' | asset_url }}" type="module"></script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="template-{{ template.name | handle }}{% if settings.framed_layout %} is-framed{% endif %}{% unless settings.enable_motion %} motion-off{% endunless %}">
+    <a class="skip-link visually-hidden-focusable" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+
+    {%- if settings.framed_layout and settings.topo_background -%}
+      <div class="topo" data-topo aria-hidden="true"></div>
+    {%- endif -%}
+
+    <div class="frame">
+      <div class="header-group">{% sections 'header-group' %}</div>
+
+      <main id="MainContent" class="content" role="main" tabindex="-1">
+        {{ content_for_layout }}
+      </main>
+
+      {% sections 'footer-group' %}
+    </div>
+
+    <div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+
+    <script>
+      window.theme = {
+        routes: {
+          cart_add_url: '{{ routes.cart_add_url }}',
+          cart_url: '{{ routes.cart_url }}',
+          cart_change_url: '{{ routes.cart_change_url }}',
+          root_url: '{{ routes.root_url }}',
+          predictive_search_url: '{{ routes.predictive_search_url }}'
+        },
+        moneyFormat: {{ shop.money_format | json }},
+        settings: { cartAjax: {{ settings.cart_ajax | json }}, motion: {{ settings.enable_motion | json }} },
+        strings: {
+          added: {{ 'products.product.added_to_cart' | t | json }},
+          viewCart: {{ 'products.product.view_cart' | t | json }},
+          error: {{ 'products.product.cart_error' | t | json }},
+          soldOut: {{ 'products.product.sold_out' | t | json }},
+          unavailable: {{ 'products.product.unavailable' | t | json }},
+          addToCart: {{ 'products.product.add_to_cart' | t | json }},
+          pause: {{ 'sections.hero.pause' | t | json }},
+          play: {{ 'sections.hero.play' | t | json }}
+        }
+      };
+    </script>
+  </body>
+</html>

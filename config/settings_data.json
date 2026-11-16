@@ -1,0 +1,19 @@
+{
+  "current": "OVRA",
+  "presets": {
+    "OVRA": {
+      "color_background": "#ffffff",
+      "color_text": "#14170f",
+      "color_muted": "#5f6557",
+      "color_line": "#e4e6df",
+      "color_accent": "#d8402b",
+      "color_highlight": "#b9e32f",
+      "color_canvas": "#d8402b",
+      "framed_layout": false,
+      "topo_background": false,
+      "color_accent_text": "#ffffff",
+      "color_highlight_text": "#14170f",
+      "color_canvas_text": "#ffffff"
+    }
+  }
+}
