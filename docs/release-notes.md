@@ -1,6 +1,6 @@
-# OVRA release notes
+# Ovra Studio release notes
 
-Questions or problems: email [ovra.support@gmail.com](mailto:ovra.support@gmail.com). Full guide: [OVRA theme documentation](https://docs.google.com/document/d/1YMesT5TczbDc8ZB-E1cm3wOqjtTL6SGQ8F5Dfxc0New/edit?usp=sharing).
+Questions or problems: email [ovra.support@gmail.com](mailto:ovra.support@gmail.com) or see the [support page](https://docs.google.com/document/d/17fRkN6WZGQb7m0b19l0XsY-VGw1YJmI9Svbpl84yQto/edit?usp=sharing). Full guide: [OVRA theme documentation](https://docs.google.com/document/d/1YMesT5TczbDc8ZB-E1cm3wOqjtTL6SGQ8F5Dfxc0New/edit?usp=sharing).
 
 ## 1.0.0 — November 2026
 

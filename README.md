@@ -1,4 +1,4 @@
-# OVRA — Shopify theme
+# Ovra Studio — Shopify theme
 
 A streetwear theme for clothing and sneaker brands, built on Shopify Online Store 2.0. The home page **spins the product 360° on its own**, clothing hangs on a rail customers browse like a real store, and product pages are built for drops.
 
