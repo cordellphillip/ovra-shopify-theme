@@ -1,0 +1,87 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-editorial",
+      "settings": {
+        "word_top": "",
+        "word_bottom": "Shop",
+        "link_label": "Shop now",
+        "explore_label": "Explore",
+        "rotation_speed": 30
+      }
+    },
+    "story": {
+      "type": "rich-text",
+      "blocks": {
+        "eyebrow": {
+          "type": "eyebrow",
+          "settings": {
+            "text": "Small batch"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made to be <em>worn</em>, not shelved.",
+            "size": "lg"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Small runs, considered materials and designs made to be worn every day.</p>"
+          }
+        },
+        "arrow": {
+          "type": "arrow",
+          "settings": {
+            "link": "",
+            "label": "See the catalogue"
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "arrow"
+      ],
+      "settings": {
+        "alignment": "center"
+      }
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "New this week",
+        "limit": 4,
+        "columns": 4
+      }
+    },
+    "browser": {
+      "type": "collection-browser",
+      "settings": {
+        "label": "The catalogue",
+        "limit": 6,
+        "show_sku": true,
+        "show_description": true,
+        "description_words": 22,
+        "button_label": "Shop now",
+        "tooltip_heading": "Not laced up yet.",
+        "badge_text": "New",
+        "badge_rule": "all",
+        "badge_tag": "new",
+        "show_disc": true,
+        "autoplay": false,
+        "interval": 5,
+        "start": "middle"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "story",
+    "browser",
+    "featured"
+  ]
+}

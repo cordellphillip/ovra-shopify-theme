@@ -112,7 +112,7 @@ check('All fonts come from font_picker (no custom @font-face)', fontFaceUrls.len
 /* 14, 16. Settings */
 const schema = JSON.parse(read('config/settings_schema.json'));
 const info = schema.find((g) => g.name === 'theme_info');
-check('theme_info has name, version, author, docs URL and support URL (the Theme Store upload requires the URL)', info && ['theme_name', 'theme_version', 'theme_author', 'theme_documentation_url', 'theme_support_url'].every((k) => info[k]));
+check('theme_info has name, version, author, docs URL and a support URL but no support email (Shopify allows only one, and the Theme Store upload requires the URL)', info && ['theme_name', 'theme_version', 'theme_author', 'theme_documentation_url', 'theme_support_url'].every((k) => info[k]) && !info.theme_support_email);
 const settings = schema.flatMap((g) => g.settings ?? []);
 check('Favicon setting', settings.some((s) => s.type === 'image_picker' && /favicon/.test(s.id)));
 const colors = settings.filter((s) => s.type === 'color');

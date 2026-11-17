@@ -31,7 +31,7 @@ Source: [Shopify Theme Store requirements](https://shopify.dev/docs/storefronts/
 | Social media | 8 networks, empty placeholders. |
 | RTE styles | h1–h6, lists, blockquotes and tables styled consistently. |
 | Defaults with store content | Replaced demo copy (e.g. "free returns for 30 days") with instructive defaults; hero words fall back to the store name. |
-| Presets | `Default` renamed `OVRA`; `listings/ovra` added. Single preset for the first submission. |
+| Presets | One preset, `Ovra Studio` (the theme name; `OVRA` was already taken on the Theme Store). `listings/ovra-studio` matches it. |
 
 ## Still to do before submitting (needs a real store or account)
 
