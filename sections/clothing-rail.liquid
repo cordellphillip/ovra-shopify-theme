@@ -36,8 +36,14 @@
             if forloop.first
               assign img_priority = 'high'
             endif
-            if product.media[1].media_type == 'image'
-              assign back = product.media[1]
+            assign second = product.media[1]
+            if second.media_type == 'image'
+              comment
+                Model and lifestyle shots, tagged photo in their alt text, never become the back of a hanger
+              endcomment
+              unless second.alt contains '#photo'
+                assign back = second
+              endunless
             endif
           -%}
           <li class="rail__item" role="option" aria-selected="false" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
@@ -102,7 +108,7 @@
   "tag": "section",
   "class": "section-clothing-rail",
   "settings": [
-    { "type": "paragraph", "content": "Products hang from a rail and turn to face shoppers as they move along it. Picking one flips it to the back. Use each product's first image for the front and its second image for the back, ideally cut out on a transparent background." },
+    { "type": "paragraph", "content": "Products hang from a rail and turn to face shoppers as they move along it. Picking one flips it to the back. Use each product's first image for the front and its second image for the back, ideally cut out on a transparent background. A second image with #photo in its alt text (a model shot) is skipped." },
     { "type": "text", "id": "eyebrow", "label": "Subheading", "default": "New season" },
     { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Pull something off the <em>rail</em>." },
     { "type": "collection", "id": "collection", "label": "Collection", "info": "Leave empty on a collection page to use that collection." },
