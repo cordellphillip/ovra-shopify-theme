@@ -6,6 +6,10 @@ A streetwear theme for clothing and sneaker brands, built on Shopify Online Stor
 
 **[Demo store](https://ovra-demo-stwhu0vu.myshopify.com)** · **[Video tour](https://www.youtube.com/watch?v=UGiXnv5FWM0)** · **[Theme guide](https://docs.google.com/document/d/1YMesT5TczbDc8ZB-E1cm3wOqjtTL6SGQ8F5Dfxc0New/edit?usp=sharing)** · **[Release notes](https://docs.google.com/document/d/1pM6feXueZg-ojLvwJxyWXzVgTPSnR5wwH8HnsrOcJFQ/edit?usp=sharing)** · Designed and built by Cordell Phillip
 
+> The demo store is password-protected while the theme is in review. Email [ovra.support@gmail.com](mailto:ovra.support@gmail.com) for the password, or watch the video tour.
+>
+> **Lighthouse (demo store home page):** 94 performance · 94 accessibility · 96 best practices · 92 SEO
+
 | Clothing rail | Photo home page | Catalogue | Phone |
 | --- | --- | --- | --- |
 | ![Clothing page with hoodies hanging on a rail](docs/screenshots/clothing-rail.jpg) | ![Home page with a full-screen photo of the Flame Hoodie](docs/screenshots/home-image-hero.jpg) | ![Catalogue page with a product browser and the clothing rail](docs/screenshots/catalogue.jpg) | ![OVRA home page on a phone](docs/screenshots/home-mobile.jpg) |
